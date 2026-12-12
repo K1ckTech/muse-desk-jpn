@@ -1,5 +1,6 @@
 import {
   BrowserWindow,
+  type NativeImage,
   Notification,
   WebContentsView,
   app,
@@ -18,9 +19,12 @@ import type {
   AppSnapshot,
   BroadcastResult,
   BroadcastTargetResult,
+  ContextCard,
+  ContextCardDraft,
   DownloadItem,
   HandoffContextResult,
   HandoffRequest,
+  QuickAskSubmitRequest,
   ResolvedLanguage,
   SharedExtension,
   SharedExtensionDraft,
@@ -49,6 +53,8 @@ import {
   extractRecentConversation,
   injectMessageUniversal,
   injectTheaterMessage,
+  pasteImageIntoComposer,
+  sendComposerSubmit,
   waitForComposerReady,
 } from './theater';
 import { configureSessionUserAgent, resolveUserAgentForUrl } from './userAgent';
@@ -953,6 +959,167 @@ export class ViewManager {
     return { results };
   }
 
+  public addContextCard(draft: ContextCardDraft): ContextCard {
+    const card = this.store.addContextCard(draft);
+    this.emitSnapshot();
+    return card;
+  }
+
+  public updateContextCard(id: string, patch: Partial<ContextCard>): void {
+    this.store.updateContextCard(id, patch);
+    this.emitSnapshot();
+  }
+
+  public deleteContextCard(id: string): void {
+    this.store.deleteContextCard(id);
+    this.emitSnapshot();
+  }
+
+  public async injectContextCard(
+    cardId: string,
+    accountId: string,
+    autoSend: boolean
+  ): Promise<{ ok: boolean; error?: string }> {
+    const lang = this.getResolvedLanguage();
+    const t = (zh: string, en: string) => tr(lang, zh, en);
+    const card = this.store.getContextCard(cardId);
+    const acct = this.store.getAccount(accountId);
+    if (!card || !acct) {
+      return { ok: false, error: t('记忆卡或目标账号不存在', 'Card or account not found') };
+    }
+    this.overlayVisible = false;
+    await this.activateAccount(accountId);
+    this.syncLayout();
+
+    const tab = this.getActiveTab(accountId);
+    if (!tab || tab.view.webContents.isDestroyed()) {
+      return { ok: false, error: t('目标账号尚未就绪', 'Target account not ready') };
+    }
+    const wc = tab.view.webContents;
+    wc.setBackgroundThrottling(false);
+    const ready = await waitForComposerReady(wc, 12_000);
+    if (!ready) {
+      return { ok: false, error: t('未找到目标账号输入框', 'Composer not ready') };
+    }
+    const ok = await injectMessageUniversal(wc, card.content, autoSend, true);
+    if (ok && autoSend) {
+      const tracker = this.activityTrackers.get(accountId) ?? createActivityTracker();
+      tracker.watchBoostUntil = Date.now() + 90_000;
+      this.activityTrackers.set(accountId, tracker);
+    }
+    return {
+      ok,
+      error: ok ? undefined : t('写入记忆卡内容失败', 'Failed to inject context card'),
+    };
+  }
+
+  public async dispatchQuickAsk(
+    req: QuickAskSubmitRequest,
+    screenshot: NativeImage | null
+  ): Promise<{ ok: boolean; error?: string }> {
+    const lang = this.getResolvedLanguage();
+    const t = (zh: string, en: string) => tr(lang, zh, en);
+    const cleanText = req.text.trim();
+    const hasShot = Boolean(req.includeScreenshot && screenshot && !screenshot.isEmpty());
+    if (!cleanText && !hasShot) {
+      return { ok: false, error: t('请输入问题或附带截图', 'Enter text or attach screenshot') };
+    }
+
+    const uniqueIds = Array.from(new Set(req.accountIds)).filter((id) =>
+      Boolean(this.store.getAccount(id))
+    );
+    if (uniqueIds.length === 0) {
+      return { ok: false, error: t('请选择至少一个账号', 'Select at least one account') };
+    }
+
+    if ((hasShot || req.focusMainWindow) && !this.mainWindow.isDestroyed()) {
+      if (this.mainWindow.isMinimized()) this.mainWindow.restore();
+      this.mainWindow.show();
+      await this.activateAccount(uniqueIds[0]);
+      if (uniqueIds.length >= 2) {
+        this.store.updateSplit({
+          enabled: true,
+          primaryId: uniqueIds[0],
+          secondaryId: uniqueIds[1],
+          focusedPane: 'primary',
+        });
+      }
+      this.syncLayout();
+    }
+
+    const protectedSet = new Set(uniqueIds);
+    let anyOk = false;
+
+    for (const id of uniqueIds) {
+      const acct = this.store.getAccount(id);
+      if (!acct) continue;
+      const rt = this.getOrInitRuntime(acct);
+      rt.lastActiveAt = Date.now();
+      const tab = await this.ensureAccountHasTab(acct);
+      this.enforceMaxActiveAccounts(protectedSet);
+
+      if (tab.view.webContents.isDestroyed()) continue;
+      const wc = tab.view.webContents;
+      const bounds = tab.view.getBounds();
+      if (bounds.width === 0 || bounds.height === 0) {
+        const sw = this.stageBounds.width > 40 ? this.stageBounds.width : 900;
+        const sh = this.stageBounds.height > 40 ? this.stageBounds.height : 700;
+        tab.view.setBounds({ x: this.stageBounds.x, y: this.stageBounds.y, width: sw, height: sh });
+      }
+
+      wc.setBackgroundThrottling(false);
+      const tracker = this.activityTrackers.get(id) ?? createActivityTracker();
+      tracker.watchBoostUntil = Date.now() + 90_000;
+      this.activityTrackers.set(id, tracker);
+
+      const ready = await waitForComposerReady(wc, 12_000);
+      if (!ready) continue;
+
+      const visible = this.isAccountVisible(id);
+      if (hasShot && screenshot) {
+        await pasteImageIntoComposer(wc, screenshot);
+      }
+
+      let ok = false;
+      if (cleanText) {
+        ok = await injectMessageUniversal(wc, cleanText, req.autoSend, visible);
+      } else if (hasShot) {
+        ok = req.autoSend ? await sendComposerSubmit(wc, visible) : true;
+      }
+
+      if (ok) anyOk = true;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+
+    if (req.focusMainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.show();
+      this.mainWindow.focus();
+    }
+
+    this.syncLayout();
+    this.emitSnapshot();
+    return {
+      ok: anyOk,
+      error: anyOk
+        ? undefined
+        : t('未能发送到目标账号，请确认已登录并处于对话页', 'Failed to send to target account(s)'),
+    };
+  }
+
+  public async applyMergedSync(
+    accounts: Account[],
+    extensions: SharedExtension[],
+    contextCards: ContextCard[],
+    settingsPatch: Partial<AppSettings>
+  ): Promise<void> {
+    this.store.replaceMergedSyncData(accounts, extensions, contextCards, settingsPatch);
+    for (const acct of this.store.getAccounts()) {
+      this.getOrInitRuntime(acct);
+    }
+    this.syncLayout();
+    this.emitSnapshot();
+  }
+
   public addExtension(draft: SharedExtensionDraft): SharedExtension {
     const ext = this.store.addExtension(draft);
     this.emitSnapshot();
@@ -1532,7 +1699,29 @@ export class ViewManager {
   public hibernateInactive(): void {
     const visible = new Set(this.getVisibleIds());
     for (const acct of this.store.getAccounts()) {
-      if (!visible.has(acct.id) && !acct.pinned && this.accountTabs.has(acct.id)) {
+      if (
+        !visible.has(acct.id) &&
+        !acct.pinned &&
+        !this.runtime.get(acct.id)?.isGenerating &&
+        this.accountTabs.has(acct.id)
+      ) {
+        this.hibernateAccount(acct.id);
+      }
+    }
+  }
+
+  public hibernateGroup(groupName: string): void {
+    const visible = new Set(this.getVisibleIds());
+    const targetGroup = groupName.trim();
+    for (const acct of this.store.getAccounts()) {
+      const acctGroup = (acct.group ?? '').trim();
+      if (acctGroup !== targetGroup) continue;
+      if (
+        !visible.has(acct.id) &&
+        !acct.pinned &&
+        !this.runtime.get(acct.id)?.isGenerating &&
+        this.accountTabs.has(acct.id)
+      ) {
         this.hibernateAccount(acct.id);
       }
     }
@@ -2008,6 +2197,8 @@ export class ViewManager {
       runtime: runtimeObj,
       settings: all.settings,
       extensions: all.extensions ?? [],
+      contextCards: all.contextCards ?? [],
+      webdavStatus: this.store.getWebDavPublicStatus(),
       activeAccountId: all.activeAccountId,
       split: all.split,
       resolvedTheme,

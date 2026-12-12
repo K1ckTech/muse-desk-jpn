@@ -1,5 +1,18 @@
 # MuseDesk Changelog
 
+## v1.6.5
+### 中文
+- 新增 **全局悬浮速问条 (`Alt+Shift+Q`) & 区域截屏直贴 (`Alt+Shift+S`)**：任意界面按下热键随时唤出透明浮窗多选账号提问，或直接全屏框选截图（支持 HiDPI 高分屏准确裁剪），松手后自动附带截图直贴至 Muse / AI 输入框，三个全局快捷键均可在「设置」自定义
+- 新增 **AES-256-GCM 端到端加密云同步 (WebDAV)**：本地 `scrypt` + `aes-256-gcm` 加密同步账号列表、工作区分组、技能 & MCP 库、记忆卡及可迁移设置（兼容坚果云 / Nextcloud 等，本地凭证受 `safeStorage` 保护，不上传登录 Cookie 与本地 PIN）
+- 新增 **侧边栏工作区分组 & 共享背景 / 人设记忆卡**：支持为账号设置工作区分组（默认提供无 / 工作 / 创作 / 私人）并在侧边栏按组筛选与一键组休眠；新增「记忆卡」弹窗（内置常用模板），一键向任意账号填入或发送个人背景、项目上下文与输出风格
+- 升级 **主流网页 AI & Personal Agent 可编辑网址下拉预设**：添加 / 编辑账号网址框支持下拉选择与关键词实时筛选，内置 23 个国内外主流站点（Muse AI、ChatGPT、Gemini、Google AI Studio、Claude、Grok、NotebookLM、DeepSeek、豆包、通义千问 / Qwen、Kimi、腾讯元宝、智谱清言、文心一言、Manus、Genspark、Coze、Perplexity、Poe、MiniMax Agent 等），并可随时自由输入自定义网址
+
+### English
+- Added **Global Quick Ask Spotlight (`Alt+Shift+Q`) & Region Screenshot-to-Muse (`Alt+Shift+S`)**: Trigger a transparent floating Quick Ask bar or HiDPI-aware screen region snip from anywhere to paste cropped screenshots straight into selected Muse / AI composers (all global shortcuts customizable in Settings)
+- Added **AES-256-GCM Encrypted WebDAV Sync**: Client-side `scrypt` + `aes-256-gcm` encrypted cloud sync for accounts, groups, Skills & MCP hub, context cards, and portable preferences via Jianguoyun / Nextcloud / WebDAV (local credentials secured via `safeStorage`; excludes login cookies and local PIN)
+- Added **Workspace Groups & Shared Context / Persona Cards**: Group accounts in the sidebar with quick filter tabs and per-group hibernation, plus reusable Context Cards (with starter templates) to pre-fill or send your bio, project context, and style rules in one click
+- Upgraded **Account URL Editable Presets Combobox**: Categorized, searchable URL dropdown featuring 23 popular Global/China web AI & Personal Agent presets (Muse AI, ChatGPT, Gemini, Google AI Studio, Claude, Grok, DeepSeek, Doubao, Tongyi / Qwen, Kimi, Manus, Genspark, Coze, Perplexity, etc.) plus direct custom URL input
+
 ## v1.6.0
 ### 中文
 - 新增 **带上下文接力切号（Context Handoff · `Ctrl+Shift+H`）**：自动提取当前账号最近对话上下文，智能推荐非冷却目标账号，支持编辑接力内容、一键新开 Muse 旁聊、顺便标记原账号冷却计时，支持「切换并填入输入框」或「切换并直接发送」

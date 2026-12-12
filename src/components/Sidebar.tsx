@@ -37,6 +37,7 @@ interface SidebarProps {
   onReorderAccounts: (orderedIds: string[]) => void;
   onAddAccount: () => void;
   onHibernateInactive: () => void;
+  onHibernateGroup: (groupName: string) => void;
   onSetTheme: (mode: ThemeMode) => void;
   onOpenSettings: () => void;
 }
@@ -74,12 +75,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onReorderAccounts,
   onAddAccount,
   onHibernateInactive,
+  onHibernateGroup,
   onSetTheme,
   onOpenSettings,
 }) => {
   const { tr } = useI18n();
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [groupFilter, setGroupFilter] = useState<string>('__ALL__');
   const [now, setNow] = useState(() => Date.now());
 
   const hasCooldown = accounts.some(
@@ -95,6 +98,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const activeCount = Object.values(runtime).filter(
     (r) => r.status === 'active' || r.status === 'loading'
   ).length;
+
+  const groupNames = Array.from(
+    new Set(accounts.map((a) => (a.group ?? '').trim()).filter(Boolean))
+  );
+  const hasUngrouped = accounts.some((a) => !(a.group ?? '').trim());
+  const effectiveFilter =
+    groupFilter !== '__ALL__' &&
+    groupFilter !== '__UNGROUPED__' &&
+    !groupNames.includes(groupFilter)
+      ? '__ALL__'
+      : groupFilter;
+
+  const visibleAccounts = accounts
+    .map((acct, index) => ({ acct, index }))
+    .filter(({ acct }) => {
+      if (effectiveFilter === '__ALL__' || groupNames.length === 0) return true;
+      const g = (acct.group ?? '').trim();
+      if (effectiveFilter === '__UNGROUPED__') return !g;
+      return g === effectiveFilter;
+    });
 
   const handleDrop = (targetId: string) => {
     if (!dragId || dragId === targetId) {
@@ -154,9 +177,67 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
+        {/* Workspace Group Filter Strip */}
+        {!collapsed && groupNames.length > 0 && (
+          <div className="mb-2 flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+            <button
+              type="button"
+              onClick={() => setGroupFilter('__ALL__')}
+              className={`h-6 px-2.5 rounded-full text-[11px] shrink-0 transition-colors ${
+                effectiveFilter === '__ALL__'
+                  ? 'bg-[var(--wf-page)] text-[var(--wf-ink)] font-medium shadow-2xs border border-[var(--wf-hairline)]'
+                  : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]'
+              }`}
+            >
+              {tr('全部', 'All')}
+            </button>
+            {groupNames.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGroupFilter(g)}
+                className={`h-6 px-2.5 rounded-full text-[11px] shrink-0 transition-colors ${
+                  effectiveFilter === g
+                    ? 'bg-[var(--wf-accent-soft)] text-[var(--wf-accent)] font-medium'
+                    : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]'
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+            {hasUngrouped && (
+              <button
+                type="button"
+                onClick={() => setGroupFilter('__UNGROUPED__')}
+                className={`h-6 px-2.5 rounded-full text-[11px] shrink-0 transition-colors ${
+                  effectiveFilter === '__UNGROUPED__'
+                    ? 'bg-[var(--wf-page)] text-[var(--wf-ink)] font-medium shadow-2xs border border-[var(--wf-hairline)]'
+                    : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]'
+                }`}
+              >
+                {tr('未分组', 'Other')}
+              </button>
+            )}
+            {effectiveFilter !== '__ALL__' && (
+              <button
+                type="button"
+                onClick={() =>
+                  onHibernateGroup(
+                    effectiveFilter === '__UNGROUPED__' ? '' : effectiveFilter
+                  )
+                }
+                title={tr('休眠本组后台账号', 'Hibernate inactive accounts in this group')}
+                className="ml-auto h-6 w-6 rounded-full flex items-center justify-center text-[var(--wf-tertiary)] hover:text-[var(--wf-accent)] hover:bg-[var(--wf-well)] shrink-0"
+              >
+                <MoonStar className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Hero Companion Cards */}
         <div className="flex-1 overflow-y-auto pr-0.5 space-y-1.5">
-          {accounts.map((acct, index) => {
+          {visibleAccounts.map(({ acct, index }) => {
             const rt = runtime[acct.id];
             const swatch = EDITORIAL_SWATCHES[acct.color] ?? EDITORIAL_SWATCHES.sage;
             const isPrimary = split.enabled

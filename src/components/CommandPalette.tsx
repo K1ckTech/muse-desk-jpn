@@ -2,10 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRightLeft,
   Blocks,
+  BookUser,
   CalendarClock,
+  Camera,
   Columns2,
   ExternalLink,
   Lock,
+  MessageSquarePlus,
   Minimize2,
   MoonStar,
   Pin,
@@ -49,6 +52,7 @@ interface CommandPaletteProps {
   onOpenHandoff: () => void;
   onOpenTasks: () => void;
   onOpenExtensions: () => void;
+  onOpenContextCards: () => void;
   onPopOutFocused: () => void;
   onLockApp: () => void;
   onHibernateInactive: () => void;
@@ -76,6 +80,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenHandoff,
   onOpenTasks,
   onOpenExtensions,
+  onOpenContextCards,
   onPopOutFocused,
   onLockApp,
   onHibernateInactive,
@@ -186,6 +191,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         run: onOpenExtensions,
       },
       {
+        id: 'action-context-cards',
+        label: tr('打开共享背景 & 人设记忆卡', 'Open Shared Context Cards'),
+        icon: <BookUser className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
+        run: onOpenContextCards,
+      },
+      {
+        id: 'action-quick-ask',
+        label: tr('打开悬浮速问条 (Quick Ask)', 'Open Global Quick Ask Spotlight'),
+        icon: <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
+        run: () => void window.museDesk.openQuickAsk(),
+      },
+      {
+        id: 'action-snip',
+        label: tr('框选截屏直贴 Muse', 'Capture Screen Region to Muse'),
+        icon: <Camera className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
+        run: () => void window.museDesk.startRegionScreenshot(),
+      },
+      {
         id: 'action-top',
         label: isAlwaysOnTop
           ? tr('取消窗口置顶', 'Unpin Always on Top')
@@ -265,6 +288,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onOpenHandoff,
     onOpenTasks,
     onOpenExtensions,
+    onOpenContextCards,
     onPopOutFocused,
     onLockApp,
     onHibernateInactive,

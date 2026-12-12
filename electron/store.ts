@@ -1,4 +1,4 @@
-import { app } from 'electron';
+import { app, safeStorage } from 'electron';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,20 +6,61 @@ import type {
   Account,
   AccountDraft,
   AppSettings,
+  ContextCard,
+  ContextCardDraft,
   SharedExtension,
   SharedExtensionDraft,
   SplitState,
+  WebDavSettingsPublic,
   WindowBounds,
 } from '../src/types';
+
+export interface WebDavSecretBlob {
+  passwordEnc?: string;
+  passphraseEnc?: string;
+}
 
 export interface PersistedConfig {
   version: number;
   accounts: Account[];
   settings: AppSettings;
   extensions: SharedExtension[];
+  contextCards: ContextCard[];
+  webdavSecrets?: WebDavSecretBlob;
   activeAccountId: string | null;
   split: SplitState;
   windowBounds: WindowBounds;
+}
+
+function encodeSecret(plaintext: string): string {
+  if (!plaintext) return '';
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      return `enc:${safeStorage.encryptString(plaintext).toString('base64')}`;
+    }
+  } catch {
+    // Fallback to obfuscated base64 if OS keystore is unavailable
+  }
+  return `plain:${Buffer.from(plaintext, 'utf-8').toString('base64')}`;
+}
+
+function decodeSecret(encoded?: string): string {
+  if (!encoded) return '';
+  try {
+    if (encoded.startsWith('enc:')) {
+      const buf = Buffer.from(encoded.slice(4), 'base64');
+      if (safeStorage.isEncryptionAvailable()) {
+        return safeStorage.decryptString(buf);
+      }
+      return '';
+    }
+    if (encoded.startsWith('plain:')) {
+      return Buffer.from(encoded.slice(6), 'base64').toString('utf-8');
+    }
+  } catch {
+    return '';
+  }
+  return '';
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -31,6 +72,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoHibernateMinutes: 30,
   minimizeToTray: true,
   globalShortcut: 'Alt+Shift+M',
+  quickAskShortcut: 'Alt+Shift+Q',
+  screenshotShortcut: 'Alt+Shift+S',
   muteNotifications: false,
   notifyOnReplyComplete: true,
   autoCheckUpdates: true,
@@ -40,6 +83,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   preloadAccounts: true,
   maxActiveAccounts: 3,
   dynamicAccent: true,
+  webdavUrl: '',
+  webdavUsername: '',
 };
 
 export const DEFAULT_SPLIT: SplitState = {
@@ -101,6 +146,13 @@ export class ConfigStore {
         const extensions: SharedExtension[] = Array.isArray(parsed.extensions)
           ? parsed.extensions
           : [];
+        const contextCards: ContextCard[] = Array.isArray(parsed.contextCards)
+          ? parsed.contextCards
+          : [];
+        const webdavSecrets: WebDavSecretBlob | undefined =
+          parsed.webdavSecrets && typeof parsed.webdavSecrets === 'object'
+            ? parsed.webdavSecrets
+            : undefined;
         const split: SplitState = { ...DEFAULT_SPLIT, ...(parsed.split ?? {}) };
         const windowBounds: WindowBounds = {
           width: 1320,
@@ -116,6 +168,8 @@ export class ConfigStore {
           accounts,
           settings,
           extensions,
+          contextCards,
+          webdavSecrets,
           activeAccountId,
           split,
           windowBounds,
@@ -131,6 +185,7 @@ export class ConfigStore {
       accounts: starter,
       settings: { ...DEFAULT_SETTINGS },
       extensions: [],
+      contextCards: [],
       activeAccountId: starter[0].id,
       split: { ...DEFAULT_SPLIT, primaryId: starter[0].id, secondaryId: starter[1].id },
       windowBounds: { width: 1320, height: 840 },
@@ -273,10 +328,109 @@ export class ConfigStore {
         accounts: this.data.accounts,
         settings: this.data.settings,
         extensions: this.data.extensions ?? [],
+        contextCards: this.data.contextCards ?? [],
       },
       null,
       2
     );
+  }
+
+  getContextCards(): ContextCard[] {
+    return this.data.contextCards ?? [];
+  }
+
+  getContextCard(id: string): ContextCard | undefined {
+    return (this.data.contextCards ?? []).find((c) => c.id === id);
+  }
+
+  addContextCard(draft: ContextCardDraft): ContextCard {
+    const now = Date.now();
+    const card: ContextCard = {
+      ...draft,
+      id: crypto.randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.data.contextCards = [card, ...(this.data.contextCards ?? [])];
+    this.persist();
+    return card;
+  }
+
+  updateContextCard(id: string, patch: Partial<ContextCard>): ContextCard | undefined {
+    let updated: ContextCard | undefined;
+    this.data.contextCards = (this.data.contextCards ?? []).map((card) => {
+      if (card.id !== id) return card;
+      updated = {
+        ...card,
+        ...patch,
+        id: card.id,
+        createdAt: card.createdAt,
+        updatedAt: Date.now(),
+      };
+      return updated;
+    });
+    if (updated) this.persist();
+    return updated;
+  }
+
+  deleteContextCard(id: string): boolean {
+    const prev = this.data.contextCards?.length ?? 0;
+    this.data.contextCards = (this.data.contextCards ?? []).filter((c) => c.id !== id);
+    if (this.data.contextCards.length === prev) return false;
+    this.persist();
+    return true;
+  }
+
+  getWebDavSecrets(): { password: string; passphrase: string } {
+    return {
+      password: decodeSecret(this.data.webdavSecrets?.passwordEnc),
+      passphrase: decodeSecret(this.data.webdavSecrets?.passphraseEnc),
+    };
+  }
+
+  setWebDavSecrets(input: { password?: string; passphrase?: string }): void {
+    const current = { ...(this.data.webdavSecrets ?? {}) };
+    if (typeof input.password === 'string') {
+      current.passwordEnc = input.password ? encodeSecret(input.password) : undefined;
+    }
+    if (typeof input.passphrase === 'string') {
+      current.passphraseEnc = input.passphrase ? encodeSecret(input.passphrase) : undefined;
+    }
+    this.data.webdavSecrets = current;
+    this.persist();
+  }
+
+  getWebDavPublicStatus(): WebDavSettingsPublic {
+    const secrets = this.getWebDavSecrets();
+    return {
+      url: this.data.settings.webdavUrl || '',
+      username: this.data.settings.webdavUsername || '',
+      hasPassword: Boolean(secrets.password),
+      hasPassphrase: Boolean(secrets.passphrase),
+      lastSyncAt: this.data.settings.webdavLastSyncAt,
+    };
+  }
+
+  replaceMergedSyncData(
+    accounts: Account[],
+    extensions: SharedExtension[],
+    contextCards: ContextCard[],
+    settingsPatch: Partial<AppSettings>
+  ): void {
+    this.data.accounts = accounts;
+    this.data.extensions = extensions;
+    this.data.contextCards = contextCards;
+    this.data.settings = {
+      ...this.data.settings,
+      ...settingsPatch,
+      pinHash: this.data.settings.pinHash,
+      webdavUrl: this.data.settings.webdavUrl,
+      webdavUsername: this.data.settings.webdavUsername,
+    };
+    if (!this.data.activeAccountId || !accounts.some((a) => a.id === this.data.activeAccountId)) {
+      this.data.activeAccountId = accounts[0]?.id ?? null;
+    }
+    this.persist();
   }
 
   getExtensions(): SharedExtension[] {
@@ -383,6 +537,7 @@ export class ConfigStore {
         accounts?: Partial<Account>[];
         settings?: Partial<AppSettings>;
         extensions?: SharedExtension[];
+        contextCards?: ContextCard[];
       };
       if (!Array.isArray(parsed.accounts)) {
         return { ok: false, error: '配置文件中缺少 accounts 数组' };
@@ -407,6 +562,7 @@ export class ConfigStore {
         customName: Boolean(item.customName),
         customAvatar: Boolean(item.customAvatar),
         note: typeof item.note === 'string' ? item.note : '',
+        group: typeof item.group === 'string' && item.group.trim() ? item.group.trim() : undefined,
         pinned: Boolean(item.pinned),
         proxyUrl: typeof item.proxyUrl === 'string' ? item.proxyUrl : '',
         userAgentMode:
@@ -428,6 +584,9 @@ export class ConfigStore {
       }
       if (Array.isArray(parsed.extensions)) {
         this.data.extensions = parsed.extensions;
+      }
+      if (Array.isArray(parsed.contextCards)) {
+        this.data.contextCards = parsed.contextCards;
       }
       this.data.activeAccountId = imported[0]?.id ?? null;
       this.data.split = {

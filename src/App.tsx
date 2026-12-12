@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccountModal } from './components/AccountModal';
 import { BroadcastBar } from './components/BroadcastBar';
 import { CommandPalette } from './components/CommandPalette';
+import { ContextCardsModal } from './components/ContextCardsModal';
 import { DownloadBar } from './components/DownloadBar';
 import { FindBar } from './components/FindBar';
 import { HandoffModal } from './components/HandoffModal';
@@ -42,6 +43,7 @@ export const App: React.FC = () => {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [tasksModalOpen, setTasksModalOpen] = useState(false);
   const [extensionsModalOpen, setExtensionsModalOpen] = useState(false);
+  const [contextCardsModalOpen, setContextCardsModalOpen] = useState(false);
   const [handoffModalOpen, setHandoffModalOpen] = useState(false);
   const [handoffTargetId, setHandoffTargetId] = useState<string | null>(null);
   const [theaterOpen, setTheaterOpen] = useState(false);
@@ -50,7 +52,7 @@ export const App: React.FC = () => {
   const [backdropImage, setBackdropImage] = useState<string | null>(null);
   const [updateState, setUpdateState] = useState<UpdateState>({
     status: 'idle',
-    currentVersion: '1.6.0',
+    currentVersion: '1.6.5',
     canAutoInstall: false,
   });
 
@@ -74,6 +76,7 @@ export const App: React.FC = () => {
     commandPaletteOpen ||
     tasksModalOpen ||
     extensionsModalOpen ||
+    contextCardsModalOpen ||
     handoffModalOpen;
 
   // Apply resolved theme, language, and Mica attributes to root element
@@ -188,6 +191,9 @@ export const App: React.FC = () => {
           setHandoffTargetId(null);
           void openModalWithBackdrop(() => setHandoffModalOpen(true));
         }
+        break;
+      case 'open-context-cards':
+        void openModalWithBackdrop(() => setContextCardsModalOpen(true));
         break;
     }
   }, [commandPaletteOpen, openModalWithBackdrop]);
@@ -472,6 +478,29 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleInjectContextCard = async (
+    cardId: string,
+    accountId: string,
+    autoSend: boolean
+  ) => {
+    const res = await window.museDesk.injectContextCard(cardId, accountId, autoSend);
+    const isEn = snapshot.resolvedLanguage === 'en-US';
+    const targetName = snapshot.accounts.find((a) => a.id === accountId)?.name ?? '';
+    if (res.ok) {
+      showToast(
+        autoSend
+          ? isEn
+            ? `Context card sent to "${targetName}"`
+            : `已将记忆卡发送至「${targetName}」`
+          : isEn
+            ? `Context card pre-filled into "${targetName}"`
+            : `已将记忆卡填入「${targetName}」输入框`
+      );
+    } else {
+      showToast(res.error || (isEn ? 'Injection failed' : '注入失败'), true);
+    }
+  };
+
   return (
     <I18nProvider lang={snapshot.resolvedLanguage}>
       <div className="h-screen w-screen flex flex-col bg-[var(--wf-canvas)] text-[var(--wf-ink)] overflow-hidden">
@@ -488,6 +517,7 @@ export const App: React.FC = () => {
         hasPin={Boolean(snapshot.settings.pinHash)}
         totalTaskCount={totalTaskCount}
         extensionsCount={snapshot.extensions?.length ?? 0}
+        contextCardsCount={snapshot.contextCards?.length ?? 0}
         updateDownloadedVersion={
           updateState.status === 'downloaded' ? updateState.latestVersion : undefined
         }
@@ -513,6 +543,9 @@ export const App: React.FC = () => {
         }
         onOpenExtensions={() =>
           void openModalWithBackdrop(() => setExtensionsModalOpen(true))
+        }
+        onOpenContextCards={() =>
+          void openModalWithBackdrop(() => setContextCardsModalOpen(true))
         }
         onToggleSplit={(secondaryId) =>
           void window.museDesk.setSplitEnabled(!snapshot.split.enabled, secondaryId)
@@ -549,6 +582,9 @@ export const App: React.FC = () => {
               void openModalWithBackdrop(() => setAccountModalOpen(true));
             }}
             onHibernateInactive={() => void window.museDesk.hibernateInactive()}
+            onHibernateGroup={(groupName) =>
+              void window.museDesk.hibernateGroup(groupName)
+            }
             onSetTheme={(mode) => void window.museDesk.updateSettings({ theme: mode })}
             onOpenSettings={() =>
               void openModalWithBackdrop(() => setSettingsModalOpen(true))
@@ -655,6 +691,7 @@ export const App: React.FC = () => {
       <SettingsModal
         open={settingsModalOpen}
         settings={snapshot.settings}
+        webdavStatus={snapshot.webdavStatus}
         appVersion={snapshot.appVersion}
         totalMemoryMB={totalMemoryMB}
         updateState={updateState}
@@ -694,6 +731,9 @@ export const App: React.FC = () => {
         onOpenExtensions={() =>
           void openModalWithBackdrop(() => setExtensionsModalOpen(true))
         }
+        onOpenContextCards={() =>
+          void openModalWithBackdrop(() => setContextCardsModalOpen(true))
+        }
         onPopOutFocused={() => {
           if (focusedAccount) void window.museDesk.popOutAccount(focusedAccount.id);
         }}
@@ -732,6 +772,15 @@ export const App: React.FC = () => {
         initialTargetAccountId={handoffTargetId}
         onClose={() => setHandoffModalOpen(false)}
         onExecuteHandoff={handleExecuteHandoff}
+      />
+
+      <ContextCardsModal
+        open={contextCardsModalOpen}
+        accounts={snapshot.accounts}
+        focusedAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
+        cards={snapshot.contextCards ?? []}
+        onClose={() => setContextCardsModalOpen(false)}
+        onInjectCard={handleInjectContextCard}
       />
 
       {toastMessage && (

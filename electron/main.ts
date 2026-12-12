@@ -17,11 +17,16 @@ import type {
   Account,
   AccountDraft,
   AppSettings,
+  ContextCard,
+  ContextCardDraft,
   HandoffRequest,
+  QuickAskSubmitRequest,
   ResolvedLanguage,
   SharedExtension,
   SharedExtensionDraft,
+  SnipRect,
   StageBounds,
+  WebDavUpdateInput,
 } from '../src/types';
 import { resolveLanguage, tr } from './i18n';
 import { buildTrayMenu, showAccountContextMenu } from './menu';
@@ -32,15 +37,24 @@ import {
   verifyPin,
 } from './privacy';
 import { testProxy } from './proxyTest';
+import { QuickCaptureManager } from './quickCapture';
 import { ConfigStore } from './store';
 import { UpdateService } from './updater';
 import { ViewManager } from './viewManager';
+import {
+  extractPortableSettings,
+  mergeSyncBundle,
+  pullWebDav,
+  pushWebDav,
+  testWebDav,
+} from './webdavSync';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let store: ConfigStore;
 let viewManager: ViewManager;
 let updateService: UpdateService;
+let quickCapture: QuickCaptureManager | null = null;
 let idleLockTimer: NodeJS.Timeout | null = null;
 let isQuitting = false;
 let isLocked = false;
@@ -53,7 +67,7 @@ let preMiniState: {
   splitEnabled: boolean;
   splitSecondaryId: string | null;
 } | null = null;
-let currentGlobalShortcut = '';
+let registeredShortcuts: string[] = [];
 
 function resolveAssetPath(filename: string): string {
   const candidates = [
@@ -67,21 +81,51 @@ function resolveAssetPath(filename: string): string {
   return candidates[0];
 }
 
-function registerGlobalToggleShortcut(shortcut: string): boolean {
-  if (currentGlobalShortcut) {
+function registerAllGlobalShortcuts(
+  settings: Pick<AppSettings, 'globalShortcut' | 'quickAskShortcut' | 'screenshotShortcut'>,
+  lang: ResolvedLanguage
+): { ok: boolean; error?: string } {
+  const specs = [
+    { key: settings.globalShortcut.trim() },
+    { key: settings.quickAskShortcut.trim() },
+    { key: settings.screenshotShortcut.trim() },
+  ];
+
+  const seen = new Set<string>();
+  for (const s of specs) {
+    if (!s.key) continue;
+    const norm = s.key.toLowerCase();
+    if (seen.has(norm)) {
+      return {
+        ok: false,
+        error: tr(lang, `快捷键冲突：${s.key} 被重复使用`, `Duplicate shortcut conflict: ${s.key}`),
+      };
+    }
+    seen.add(norm);
+  }
+
+  for (const prev of registeredShortcuts) {
     try {
-      globalShortcut.unregister(currentGlobalShortcut);
+      globalShortcut.unregister(prev);
     } catch {
       // Ignore unregister errors
     }
-    currentGlobalShortcut = '';
   }
+  registeredShortcuts = [];
 
-  const trimmed = shortcut.trim();
-  if (!trimmed) return true;
+  const registerOne = (accel: string, handler: () => void): boolean => {
+    if (!accel) return true;
+    try {
+      const ok = globalShortcut.register(accel, handler);
+      if (ok) registeredShortcuts.push(accel);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
 
-  try {
-    const ok = globalShortcut.register(trimmed, () => {
+  if (
+    !registerOne(specs[0].key, () => {
       if (!mainWindow || mainWindow.isDestroyed()) return;
       if (mainWindow.isVisible() && mainWindow.isFocused()) {
         mainWindow.hide();
@@ -90,14 +134,37 @@ function registerGlobalToggleShortcut(shortcut: string): boolean {
         mainWindow.show();
         mainWindow.focus();
       }
-    });
-    if (ok) {
-      currentGlobalShortcut = trimmed;
-    }
-    return ok;
-  } catch {
-    return false;
+    })
+  ) {
+    return {
+      ok: false,
+      error: tr(lang, `快捷键注册失败：${specs[0].key}`, `Failed to register shortcut: ${specs[0].key}`),
+    };
   }
+
+  if (
+    !registerOne(specs[1].key, () => {
+      void quickCapture?.openQuickAsk();
+    })
+  ) {
+    return {
+      ok: false,
+      error: tr(lang, `快捷键注册失败：${specs[1].key}`, `Failed to register shortcut: ${specs[1].key}`),
+    };
+  }
+
+  if (
+    !registerOne(specs[2].key, () => {
+      void quickCapture?.startRegionScreenshot();
+    })
+  ) {
+    return {
+      ok: false,
+      error: tr(lang, `快捷键注册失败：${specs[2].key}`, `Failed to register shortcut: ${specs[2].key}`),
+    };
+  }
+
+  return { ok: true };
 }
 
 function lockMainApp(): void {
@@ -270,6 +337,7 @@ function createWindow(): void {
     }),
     () => updateTray()
   );
+  quickCapture = new QuickCaptureManager(mainWindow, store, viewManager);
   if (isLocked) {
     viewManager.setOverlayVisible(true);
   }
@@ -368,7 +436,10 @@ function createWindow(): void {
   });
   updateTray();
 
-  registerGlobalToggleShortcut(settings.globalShortcut);
+  registerAllGlobalShortcuts(
+    settings,
+    resolveLanguage(settings.language, app.getLocale())
+  );
 
   const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://127.0.0.1:5173';
   const distIndex = path.join(__dirname, '..', 'dist', 'index.html');
@@ -404,6 +475,9 @@ function registerIpcHandlers(): void {
   );
   ipcMain.handle('account:hibernate-inactive', () =>
     viewManager.hibernateInactive()
+  );
+  ipcMain.handle('account:hibernate-group', (_e, groupName: string) =>
+    viewManager.hibernateGroup(groupName)
   );
   ipcMain.handle('account:clear-session', (_e, id: string) =>
     viewManager.clearAccountSession(id)
@@ -527,6 +601,160 @@ function registerIpcHandlers(): void {
       options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
     ) => viewManager.broadcastPrompt(targetAccountIds, text, options)
   );
+  ipcMain.handle('context-cards:add', (_e, draft: ContextCardDraft) =>
+    viewManager.addContextCard(draft)
+  );
+  ipcMain.handle(
+    'context-cards:update',
+    (_e, id: string, patch: Partial<ContextCard>) =>
+      viewManager.updateContextCard(id, patch)
+  );
+  ipcMain.handle('context-cards:delete', (_e, id: string) =>
+    viewManager.deleteContextCard(id)
+  );
+  ipcMain.handle(
+    'context-cards:inject',
+    (_e, cardId: string, accountId: string, autoSend: boolean) =>
+      viewManager.injectContextCard(cardId, accountId, autoSend)
+  );
+
+  ipcMain.handle('quick-ask:open', () => quickCapture?.openQuickAsk());
+  ipcMain.handle('quick-ask:get-state', () => quickCapture?.getQuickAskPayload());
+  ipcMain.handle('quick-ask:submit', (_e, req: QuickAskSubmitRequest) =>
+    quickCapture
+      ? quickCapture.submitQuickAsk(req)
+      : { ok: false, error: 'Quick Ask not ready' }
+  );
+  ipcMain.handle('quick-ask:clear-screenshot', () =>
+    quickCapture?.clearQuickAskScreenshot()
+  );
+  ipcMain.on('quick-ask:close', () => quickCapture?.closeQuickAsk());
+
+  ipcMain.handle('snip:start', () => quickCapture?.startRegionScreenshot());
+  ipcMain.handle('snip:get-capture', () => quickCapture?.getSnipCapture() ?? null);
+  ipcMain.handle('snip:submit', (_e, rect: SnipRect) =>
+    quickCapture?.submitSnipRect(rect)
+  );
+  ipcMain.on('snip:cancel', () => quickCapture?.cancelSnip());
+
+  ipcMain.handle('webdav:save-config', (_e, input: WebDavUpdateInput) => {
+    const lang = resolveLanguage(store.getSettings().language, app.getLocale());
+    if (input.url.trim()) {
+      try {
+        const parsed = new URL(input.url.trim());
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return {
+            ok: false,
+            error: tr(lang, 'WebDAV 地址须以 http:// 或 https:// 开头', 'URL must start with http:// or https://'),
+          };
+        }
+      } catch {
+        return {
+          ok: false,
+          error: tr(lang, 'WebDAV 地址格式无效', 'Invalid WebDAV URL'),
+        };
+      }
+    }
+    store.updateSettings({
+      webdavUrl: input.url.trim(),
+      webdavUsername: input.username.trim(),
+    });
+    store.setWebDavSecrets({
+      password: input.password !== undefined ? input.password : undefined,
+      passphrase: input.passphrase !== undefined ? input.passphrase : undefined,
+    });
+    viewManager.emitSnapshot();
+    return { ok: true };
+  });
+
+  ipcMain.handle('webdav:test', (_e, input?: WebDavUpdateInput) => {
+    const lang = resolveLanguage(store.getSettings().language, app.getLocale());
+    const savedSettings = store.getSettings();
+    const savedSecrets = store.getWebDavSecrets();
+    const url = (input?.url ?? savedSettings.webdavUrl).trim();
+    const username = (input?.username ?? savedSettings.webdavUsername).trim();
+    const password = input?.password ? input.password : savedSecrets.password;
+    if (!url) {
+      return {
+        ok: false,
+        error: tr(lang, '请先填写 WebDAV 地址', 'Please enter WebDAV URL first'),
+      };
+    }
+    return testWebDav(url, username, password, lang);
+  });
+
+  ipcMain.handle('webdav:push', async () => {
+    const lang = resolveLanguage(store.getSettings().language, app.getLocale());
+    const s = store.getSettings();
+    const secrets = store.getWebDavSecrets();
+    if (!s.webdavUrl.trim()) {
+      return { ok: false, error: tr(lang, '请先配置 WebDAV 地址', 'Configure WebDAV URL first') };
+    }
+    const all = store.getAll();
+    const res = await pushWebDav(
+      s.webdavUrl,
+      s.webdavUsername,
+      secrets.password,
+      secrets.passphrase,
+      {
+        version: 1,
+        accounts: all.accounts,
+        extensions: all.extensions ?? [],
+        contextCards: all.contextCards ?? [],
+        settings: extractPortableSettings(all.settings),
+        exportedAt: Date.now(),
+      },
+      lang
+    );
+    if (res.ok && res.syncedAt) {
+      store.updateSettings({ webdavLastSyncAt: res.syncedAt });
+      viewManager.emitSnapshot();
+    }
+    return res;
+  });
+
+  ipcMain.handle('webdav:pull', async () => {
+    const lang = resolveLanguage(store.getSettings().language, app.getLocale());
+    const s = store.getSettings();
+    const secrets = store.getWebDavSecrets();
+    if (!s.webdavUrl.trim()) {
+      return { ok: false, error: tr(lang, '请先配置 WebDAV 地址', 'Configure WebDAV URL first') };
+    }
+    const res = await pullWebDav(
+      s.webdavUrl,
+      s.webdavUsername,
+      secrets.password,
+      secrets.passphrase,
+      lang
+    );
+    if (!res.ok || !res.bundle) {
+      return { ok: false, error: res.error };
+    }
+    const all = store.getAll();
+    const { merged, counts } = mergeSyncBundle(
+      {
+        version: 1,
+        accounts: all.accounts,
+        extensions: all.extensions ?? [],
+        contextCards: all.contextCards ?? [],
+        settings: extractPortableSettings(all.settings),
+        exportedAt: Date.now(),
+      },
+      res.bundle
+    );
+    await viewManager.applyMergedSync(
+      merged.accounts,
+      merged.extensions,
+      merged.contextCards,
+      { ...merged.settings, webdavLastSyncAt: Date.now() }
+    );
+    return {
+      ok: true,
+      accountsMerged: counts.accounts,
+      extensionsMerged: counts.extensions,
+      cardsMerged: counts.cards,
+    };
+  });
   ipcMain.handle('extensions:add', (_e, draft: SharedExtensionDraft) =>
     viewManager.addExtension(draft)
   );
@@ -634,19 +862,25 @@ function registerIpcHandlers(): void {
     const prev = store.getSettings();
     const next = store.updateSettings(patch);
 
-    if (typeof patch.globalShortcut === 'string' && patch.globalShortcut !== prev.globalShortcut) {
-      const ok = registerGlobalToggleShortcut(patch.globalShortcut);
-      if (!ok) {
-        store.updateSettings({ globalShortcut: prev.globalShortcut });
-        registerGlobalToggleShortcut(prev.globalShortcut);
+    const shortcutsChanged =
+      (typeof patch.globalShortcut === 'string' && patch.globalShortcut !== prev.globalShortcut) ||
+      (typeof patch.quickAskShortcut === 'string' && patch.quickAskShortcut !== prev.quickAskShortcut) ||
+      (typeof patch.screenshotShortcut === 'string' && patch.screenshotShortcut !== prev.screenshotShortcut);
+
+    if (shortcutsChanged) {
+      const lang = resolveLanguage(next.language, app.getLocale());
+      const res = registerAllGlobalShortcuts(next, lang);
+      if (!res.ok) {
+        store.updateSettings({
+          globalShortcut: prev.globalShortcut,
+          quickAskShortcut: prev.quickAskShortcut,
+          screenshotShortcut: prev.screenshotShortcut,
+        });
+        registerAllGlobalShortcuts(prev, lang);
         viewManager.emitSnapshot();
         return {
           ok: false,
-          error: tr(
-            resolveLanguage(next.language, app.getLocale()),
-            '全局快捷键注册失败，可能已被其他应用占用',
-            'Failed to register global shortcut; it may be in use by another app.'
-          ),
+          error: res.error,
         };
       }
     }
@@ -753,6 +987,7 @@ if (!gotSingleInstanceLock) {
       idleLockTimer = null;
     }
     updateService?.dispose();
+    quickCapture?.dispose();
     viewManager?.dispose();
   });
 

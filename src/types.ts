@@ -72,6 +72,68 @@ export type SharedExtensionDraft = Omit<
   'id' | 'createdAt' | 'updatedAt'
 >;
 
+export type ContextCardCategory = 'profile' | 'project' | 'style' | 'custom';
+
+export interface ContextCard {
+  id: string;
+  title: string;
+  category: ContextCardCategory;
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type ContextCardDraft = Omit<
+  ContextCard,
+  'id' | 'createdAt' | 'updatedAt'
+>;
+
+export interface WebDavSettingsPublic {
+  url: string;
+  username: string;
+  hasPassword: boolean;
+  hasPassphrase: boolean;
+  lastSyncAt?: number;
+}
+
+export interface WebDavUpdateInput {
+  url: string;
+  username: string;
+  password?: string;
+  passphrase?: string;
+}
+
+export interface QuickAskPayload {
+  accounts: Account[];
+  activeAccountId: string | null;
+  resolvedTheme: 'light' | 'dark';
+  resolvedLanguage: ResolvedLanguage;
+  screenshotDataUrl?: string | null;
+  contextCards: ContextCard[];
+}
+
+export interface QuickAskSubmitRequest {
+  accountIds: string[];
+  text: string;
+  includeScreenshot: boolean;
+  autoSend: boolean;
+  focusMainWindow: boolean;
+}
+
+export interface SnipCapturePayload {
+  imageDataUrl: string;
+  displayWidth: number;
+  displayHeight: number;
+  resolvedLanguage: ResolvedLanguage;
+}
+
+export interface SnipRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Account {
   id: string;
   name: string;
@@ -85,6 +147,7 @@ export interface Account {
   customName?: boolean;
   customAvatar?: boolean;
   note: string;
+  group?: string;
   pinned: boolean;
   proxyUrl: string;
   userAgentMode?: UserAgentMode;
@@ -130,6 +193,8 @@ export interface AppSettings {
   autoHibernateMinutes: number;
   minimizeToTray: boolean;
   globalShortcut: string;
+  quickAskShortcut: string;
+  screenshotShortcut: string;
   muteNotifications: boolean;
   notifyOnReplyComplete: boolean;
   autoCheckUpdates: boolean;
@@ -139,6 +204,9 @@ export interface AppSettings {
   preloadAccounts: boolean;
   maxActiveAccounts: number;
   dynamicAccent: boolean;
+  webdavUrl: string;
+  webdavUsername: string;
+  webdavLastSyncAt?: number;
 }
 
 export interface SplitState {
@@ -179,6 +247,8 @@ export interface AppSnapshot {
   runtime: Record<string, AccountRuntimeState>;
   settings: AppSettings;
   extensions: SharedExtension[];
+  contextCards: ContextCard[];
+  webdavStatus: WebDavSettingsPublic;
   activeAccountId: string | null;
   split: SplitState;
   resolvedTheme: 'light' | 'dark';
@@ -235,7 +305,8 @@ export type AcceleratorCommand =
   | { type: 'lock-app' }
   | { type: 'toggle-mini' }
   | { type: 'toggle-broadcast' }
-  | { type: 'open-handoff' };
+  | { type: 'open-handoff' }
+  | { type: 'open-context-cards' };
 
 export interface ContextActionEvent {
   action: 'edit' | 'new-account' | 'open-settings' | 'check-updates' | 'handoff';
@@ -251,6 +322,7 @@ export interface MuseDeskAPI {
   activateAccount: (id: string, pane?: 'primary' | 'secondary') => Promise<void>;
   hibernateAccount: (id: string) => Promise<void>;
   hibernateInactive: () => Promise<void>;
+  hibernateGroup: (groupName: string) => Promise<void>;
   clearAccountSession: (id: string) => Promise<void>;
   syncAccountProfile: (accountId: string) => Promise<{ name?: string; avatarUrl?: string } | null>;
 
@@ -285,6 +357,38 @@ export interface MuseDeskAPI {
     text: string,
     options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
   ) => Promise<BroadcastResult>;
+
+  addContextCard: (draft: ContextCardDraft) => Promise<ContextCard>;
+  updateContextCard: (id: string, patch: Partial<ContextCard>) => Promise<void>;
+  deleteContextCard: (id: string) => Promise<void>;
+  injectContextCard: (
+    cardId: string,
+    accountId: string,
+    autoSend: boolean
+  ) => Promise<{ ok: boolean; error?: string }>;
+
+  openQuickAsk: () => Promise<void>;
+  startRegionScreenshot: () => Promise<void>;
+  getQuickAskState: () => Promise<QuickAskPayload>;
+  submitQuickAsk: (req: QuickAskSubmitRequest) => Promise<{ ok: boolean; error?: string }>;
+  clearQuickAskScreenshot: () => Promise<void>;
+  closeQuickAsk: () => void;
+  onQuickAskUpdated: (cb: (payload: QuickAskPayload) => void) => () => void;
+
+  getSnipCapture: () => Promise<SnipCapturePayload | null>;
+  submitSnipRect: (rect: SnipRect) => Promise<void>;
+  cancelSnip: () => void;
+
+  saveWebDavConfig: (input: WebDavUpdateInput) => Promise<{ ok: boolean; error?: string }>;
+  testWebDavConnection: (input?: WebDavUpdateInput) => Promise<{ ok: boolean; error?: string }>;
+  pushWebDavSync: () => Promise<{ ok: boolean; syncedAt?: number; error?: string }>;
+  pullWebDavSync: () => Promise<{
+    ok: boolean;
+    accountsMerged?: number;
+    extensionsMerged?: number;
+    cardsMerged?: number;
+    error?: string;
+  }>;
 
   addExtension: (draft: SharedExtensionDraft) => Promise<SharedExtension>;
   updateExtension: (id: string, patch: Partial<SharedExtension>) => Promise<void>;

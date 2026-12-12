@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Archive,
   ArrowUpCircle,
   CheckCircle2,
+  Cloud,
   Download,
   ExternalLink,
   FolderArchive,
@@ -20,11 +21,13 @@ import type {
   ProxyTestResult,
   ThemeMode,
   UpdateState,
+  WebDavSettingsPublic,
 } from '../types';
 
 interface SettingsModalProps {
   open: boolean;
   settings: AppSettings;
+  webdavStatus: WebDavSettingsPublic;
   appVersion: string;
   totalMemoryMB: number;
   updateState: UpdateState;
@@ -47,6 +50,7 @@ function formatSpeed(bytesPerSecond?: number): string {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   settings,
+  webdavStatus,
   appVersion,
   totalMemoryMB,
   updateState,
@@ -60,19 +64,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const { lang, tr } = useI18n();
   const displayReleaseNotes = pickLocalizedReleaseNotes(updateState.releaseNotes, lang);
   const [shortcutDraft, setShortcutDraft] = useState(settings.globalShortcut);
+  const [quickAskShortcutDraft, setQuickAskShortcutDraft] = useState(settings.quickAskShortcut);
+  const [screenshotShortcutDraft, setScreenshotShortcutDraft] = useState(
+    settings.screenshotShortcut
+  );
   const [proxyDraft, setProxyDraft] = useState(settings.globalProxyUrl);
   const [defaultUrlDraft, setDefaultUrlDraft] = useState(settings.defaultUrl);
   const [pinDraft, setPinDraft] = useState('');
   const [testingProxy, setTestingProxy] = useState(false);
   const [proxyResult, setProxyResult] = useState<ProxyTestResult | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [webdavUrlDraft, setWebdavUrlDraft] = useState(webdavStatus.url);
+  const [webdavUserDraft, setWebdavUserDraft] = useState(webdavStatus.username);
+  const [webdavPassDraft, setWebdavPassDraft] = useState('');
+  const [webdavPassphraseDraft, setWebdavPassphraseDraft] = useState('');
+  const [webdavStatusMsg, setWebdavStatusMsg] = useState<string | null>(null);
+  const [webdavBusy, setWebdavBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setShortcutDraft(settings.globalShortcut);
+    setQuickAskShortcutDraft(settings.quickAskShortcut);
+    setScreenshotShortcutDraft(settings.screenshotShortcut);
+    setProxyDraft(settings.globalProxyUrl);
+    setDefaultUrlDraft(settings.defaultUrl);
+    setWebdavUrlDraft(webdavStatus.url);
+    setWebdavUserDraft(webdavStatus.username);
+    setFeedback(null);
+    setWebdavStatusMsg(null);
+    // Sync drafts only when modal opens so typing doesn't get overwritten.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   if (!open) return null;
 
   const handleSaveNetworkAndShortcut = async () => {
     const res = await onUpdateSettings({
       globalShortcut: shortcutDraft.trim(),
+      quickAskShortcut: quickAskShortcutDraft.trim(),
+      screenshotShortcut: screenshotShortcutDraft.trim(),
       globalProxyUrl: proxyDraft.trim(),
       defaultUrl: defaultUrlDraft.trim() || 'https://muse.ai',
     });
@@ -82,6 +113,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } else {
       setFeedback(res.error || tr('保存失败', 'Failed to save'));
     }
+  };
+
+  const saveWebDavFromDrafts = async (): Promise<boolean> => {
+    const res = await window.museDesk.saveWebDavConfig({
+      url: webdavUrlDraft.trim(),
+      username: webdavUserDraft.trim(),
+      password: webdavPassDraft ? webdavPassDraft : undefined,
+      passphrase: webdavPassphraseDraft ? webdavPassphraseDraft : undefined,
+    });
+    if (!res.ok) {
+      setWebdavStatusMsg(res.error || tr('保存 WebDAV 配置失败', 'Failed to save WebDAV config'));
+      return false;
+    }
+    if (webdavPassDraft) setWebdavPassDraft('');
+    if (webdavPassphraseDraft) setWebdavPassphraseDraft('');
+    return true;
   };
 
   const handleExport = async () => {
@@ -589,6 +636,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </div>
               <div>
+                <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
+                  {tr('悬浮速问快捷键', 'Quick Ask Shortcut')}
+                </label>
+                <input
+                  type="text"
+                  value={quickAskShortcutDraft}
+                  onChange={(e) => setQuickAskShortcutDraft(e.target.value)}
+                  placeholder="Alt+Shift+Q"
+                  className="w-full h-9 px-3.5 rounded-xl bg-[var(--wf-well)] text-[12.5px] text-[var(--wf-ink)] outline-none select-text"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
+                  {tr('截屏直贴快捷键', 'Region Screenshot Shortcut')}
+                </label>
+                <input
+                  type="text"
+                  value={screenshotShortcutDraft}
+                  onChange={(e) => setScreenshotShortcutDraft(e.target.value)}
+                  placeholder="Alt+Shift+S"
+                  className="w-full h-9 px-3.5 rounded-xl bg-[var(--wf-well)] text-[12.5px] text-[var(--wf-ink)] outline-none select-text"
+                />
+              </div>
+              <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[12px] text-[var(--wf-secondary)]">
                     {tr('全局默认代理（留空走系统）', 'Global Proxy (blank = system)')}
@@ -717,6 +788,149 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <option value={30}>{tr('30 分钟', '30 min')}</option>
                 </select>
               </div>
+            )}
+          </section>
+
+          {/* Encrypted WebDAV Sync */}
+          <section className="space-y-2.5 pt-4 border-t border-[var(--wf-hairline)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Cloud className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
+                <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
+                  {tr('AES-256 加密云同步 (WebDAV)', 'Encrypted WebDAV Sync (AES-256)')}
+                </h3>
+              </div>
+              {webdavStatus.lastSyncAt && (
+                <span className="text-[10.5px] text-[var(--wf-tertiary)] tabular-nums">
+                  {tr('上次同步：', 'Last: ')}
+                  {new Date(webdavStatus.lastSyncAt).toLocaleString()}
+                </span>
+              )}
+            </div>
+
+            <p className="text-[11px] text-[var(--wf-tertiary)]">
+              {tr(
+                '本地 AES-256-GCM 端到端加密后同步账号配置、技能与 MCP 库及记忆卡（不含登录 Cookie，支持坚果云 / Nextcloud）。',
+                'Syncs accounts, Skills/MCP hub & context cards using local AES-256-GCM encryption (excludes login cookies).'
+              )}
+            </p>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={webdavUrlDraft}
+                onChange={(e) => setWebdavUrlDraft(e.target.value)}
+                placeholder="https://dav.jianguoyun.com/dav/MuseDesk/"
+                className="col-span-2 h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
+              />
+              <input
+                type="text"
+                value={webdavUserDraft}
+                onChange={(e) => setWebdavUserDraft(e.target.value)}
+                placeholder={tr('WebDAV 用户名 / 邮箱', 'WebDAV Username')}
+                className="h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
+              />
+              <input
+                type="password"
+                value={webdavPassDraft}
+                onChange={(e) => setWebdavPassDraft(e.target.value)}
+                placeholder={
+                  webdavStatus.hasPassword
+                    ? tr('应用密码（已保存，留空不改）', 'App Password (saved)')
+                    : tr('WebDAV 应用专用密码', 'WebDAV App Password')
+                }
+                className="h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
+              />
+              <input
+                type="password"
+                value={webdavPassphraseDraft}
+                onChange={(e) => setWebdavPassphraseDraft(e.target.value)}
+                placeholder={
+                  webdavStatus.hasPassphrase
+                    ? tr('加密同步口令（已保存，留空不改）', 'E2EE Passphrase (saved)')
+                    : tr('端到端加密口令（自定义，双端须一致）', 'E2EE Passphrase (same on all devices)')
+                }
+                className="col-span-2 h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                disabled={webdavBusy}
+                onClick={async () => {
+                  setWebdavBusy(true);
+                  setWebdavStatusMsg(null);
+                  try {
+                    const ok = await saveWebDavFromDrafts();
+                    if (!ok) return;
+                    const res = await window.museDesk.testWebDavConnection();
+                    setWebdavStatusMsg(
+                      res.ok
+                        ? res.error || tr('WebDAV 连接正常', 'WebDAV connection OK')
+                        : res.error || tr('连接失败', 'Connection failed')
+                    );
+                  } finally {
+                    setWebdavBusy(false);
+                  }
+                }}
+                className="wf-press h-8 px-3 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[11.5px] font-medium text-[var(--wf-ink)] disabled:opacity-40"
+              >
+                {tr('测试连接', 'Test')}
+              </button>
+              <button
+                type="button"
+                disabled={webdavBusy}
+                onClick={async () => {
+                  setWebdavBusy(true);
+                  setWebdavStatusMsg(null);
+                  try {
+                    const ok = await saveWebDavFromDrafts();
+                    if (!ok) return;
+                    const res = await window.museDesk.pushWebDavSync();
+                    setWebdavStatusMsg(
+                      res.ok
+                        ? tr('已加密并上传至 WebDAV 云端', 'Encrypted & pushed to WebDAV')
+                        : res.error || tr('上传同步失败', 'Push failed')
+                    );
+                  } finally {
+                    setWebdavBusy(false);
+                  }
+                }}
+                className="wf-press h-8 px-3.5 rounded-full bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] text-[11.5px] font-medium text-[var(--wf-page)] disabled:opacity-40"
+              >
+                {tr('保存并上传同步', 'Save & Push')}
+              </button>
+              <button
+                type="button"
+                disabled={webdavBusy}
+                onClick={async () => {
+                  setWebdavBusy(true);
+                  setWebdavStatusMsg(null);
+                  try {
+                    const ok = await saveWebDavFromDrafts();
+                    if (!ok) return;
+                    const res = await window.museDesk.pullWebDavSync();
+                    setWebdavStatusMsg(
+                      res.ok
+                        ? tr(
+                            `拉取合并完成：${res.accountsMerged ?? 0} 个账号 · ${res.extensionsMerged ?? 0} 项技能/MCP · ${res.cardsMerged ?? 0} 张记忆卡`,
+                            `Merged: ${res.accountsMerged ?? 0} account(s), ${res.extensionsMerged ?? 0} skill/MCP, ${res.cardsMerged ?? 0} card(s)`
+                          )
+                        : res.error || tr('拉取失败', 'Pull failed')
+                    );
+                  } finally {
+                    setWebdavBusy(false);
+                  }
+                }}
+                className="wf-press h-8 px-3.5 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[11.5px] font-medium text-[var(--wf-ink)] disabled:opacity-40"
+              >
+                {tr('从云端拉取合并', 'Pull & Merge')}
+              </button>
+            </div>
+
+            {webdavStatusMsg && (
+              <p className="text-[11px] text-[var(--wf-accent)]">{webdavStatusMsg}</p>
             )}
           </section>
 

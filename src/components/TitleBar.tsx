@@ -5,7 +5,9 @@ import {
   ArrowRightLeft,
   ArrowUpCircle,
   Blocks,
+  BookUser,
   CalendarClock,
+  Camera,
   Columns2,
   Copy,
   Download,
@@ -43,6 +45,7 @@ interface TitleBarProps {
   hasPin: boolean;
   totalTaskCount: number;
   extensionsCount: number;
+  contextCardsCount: number;
   updateDownloadedVersion?: string;
   hasDownloads: boolean;
   downloadsOpen: boolean;
@@ -57,6 +60,7 @@ interface TitleBarProps {
   onOpenCommandPalette: () => void;
   onOpenTasks: () => void;
   onOpenExtensions: () => void;
+  onOpenContextCards: () => void;
   onToggleSplit: (secondaryId?: string) => void;
   onCreateTab: () => void;
   onToggleAlwaysOnTop: () => void;
@@ -86,6 +90,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   hasPin,
   totalTaskCount,
   extensionsCount,
+  contextCardsCount,
   updateDownloadedVersion,
   hasDownloads,
   downloadsOpen,
@@ -100,6 +105,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   onOpenCommandPalette,
   onOpenTasks,
   onOpenExtensions,
+  onOpenContextCards,
   onToggleSplit,
   onCreateTab,
   onToggleAlwaysOnTop,
@@ -525,6 +531,31 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 {extensionsCount}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenContextCards}
+            title={tr('共享背景 & 人设记忆卡', 'Shared Context Cards')}
+            className="wf-press relative h-6 px-2 rounded-full flex items-center gap-1 text-[11px] font-medium text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)]"
+          >
+            <BookUser className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{tr('记忆卡', 'Cards')}</span>
+            {contextCardsCount > 0 && (
+              <span className="px-1 rounded-full text-[9.5px] font-semibold tabular-nums bg-[var(--wf-accent-soft)] text-[var(--wf-accent)]">
+                {contextCardsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={!focusedAccount}
+            onClick={() => void window.museDesk.startRegionScreenshot()}
+            title={tr('框选截屏直贴 Muse', 'Capture Screen Region to Muse')}
+            className="wf-press h-6 w-6 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-accent)] hover:bg-[var(--wf-page)] disabled:opacity-30"
+          >
+            <Camera className="w-3.5 h-3.5" />
           </button>
 
           <button

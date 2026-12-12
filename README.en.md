@@ -4,9 +4,9 @@
 
 # MuseDesk
 
-**A Warm Folio desktop multi-account studio crafted for Muse AI**
+**A Warm Folio multi-account desktop studio for Muse AI & all major web AI / Personal Agents**
 
-Run isolated Muse accounts side by side · Real-time avatar &amp; name sync · Dynamic portrait theming · Dual-Muse Interactive Theater · Shared Skills &amp; MCP Hub
+Run isolated Muse AI accounts alongside ChatGPT, Gemini, Claude, Grok, DeepSeek, Doubao, Qwen/Tongyi, Kimi, Manus, Perplexity & custom URLs · Real-time avatar &amp; name sync · Dynamic portrait theming · Dual-Muse Interactive Theater · Prompt Broadcast &amp; Context Handoff · Shared Skills &amp; MCP Hub
 
 <p>
   <a href="https://github.com/Uki1206/muse-desk/releases/latest"><img src="https://img.shields.io/github/v/release/Uki1206/muse-desk?style=flat-square&color=2E5242&label=Release" alt="Latest Release" /></a>
@@ -73,6 +73,7 @@ Grab the latest release directly from [GitHub Releases](https://github.com/Uki12
 ## Key Features
 
 - **Strict Account Isolation**: Each account runs in its own `persist:muse-acct-<id>` session partition with isolated cookies, storage, and cache. OAuth login popups automatically inherit the parent account's session.
+- **Built-In Web AI & Personal Agent Presets**: Deeply tailored for Muse AI while offering an editable dropdown with one-click presets for **ChatGPT, Gemini, Google AI Studio, Claude, Grok, NotebookLM, DeepSeek, Doubao, Tongyi / Qwen, Kimi, Tencent Yuanbao, ChatGLM, ERNIE Bot, Manus, Genspark, Coze, Perplexity, Poe, MiniMax Agent**, plus any custom URL — complete with Smart User-Agent switching for seamless Google/Gemini sign-in.
 - **Instant Account Switching**: Built on Electron `WebContentsView`—switching accounts toggles view visibility without reloading pages or losing conversation state.
 - **Side-by-Side Split Screen**: Open any two accounts simultaneously with a draggable 25%–75% splitter.
 - **Warm Folio & Windows 11 Mica UI**: Warm paper canvas, elevated ivory cards, forest-green ink accents, bookmark ribbons, translucent dialog backdrops, and Light / Dark / System themes.
@@ -87,6 +88,9 @@ Grab the latest release directly from [GitHub Releases](https://github.com/Uki12
 - **Context Handoff (`Ctrl+Shift+H`)**: Extract recent conversation turns and carry them over to another account (pre-fill or auto-send), with optional fresh Muse side chat and source cooldown timer.
 - **Prompt Broadcast / Multi-AI Compare (`Ctrl+Shift+B`)**: Send a single prompt sequentially across selected accounts (Muse, Gemini, DeepSeek, etc.) with optional automatic side-by-side Split Compare.
 - **Background Reply Watch & Desktop Alerts**: Displays live `Replying…` indicators in the sidebar and split bar, protects generating accounts from hibernation/throttling, and triggers clickable OS notifications when background replies finish.
+- **Global Quick Ask (`Alt+Shift+Q`) & Region Snip (`Alt+Shift+S`)**: Launch a transparent floating prompt bar or HiDPI screen region capture from anywhere and paste cropped screenshots straight into your chosen AI / Muse account.
+- **AES-256 Encrypted WebDAV Cloud Sync**: End-to-end encrypted (`scrypt` + `aes-256-gcm`) sync for accounts, Skills/MCP hub, context cards, and portable settings via Jianguoyun / Nextcloud / WebDAV (excludes cookies & local PIN).
+- **Workspace Groups & Shared Context Cards**: Filter accounts by workspace group with 1-click group hibernation, and inject saved profile/project/style cards into any account cleanly.
 - **Productivity & Privacy Suite**:
   - `Ctrl+1~9` jump to account, `Ctrl+Tab` cycle accounts
   - `Ctrl+T` / `Ctrl+W` sub-tabs per account, `Ctrl+K` Command Palette, `Ctrl+F` find in page
@@ -117,7 +121,7 @@ Push any `v*` tag to trigger `.github/workflows/release.yml`, which typechecks, 
 
 ```bash
 git add .
-git commit -m "chore: release v1.6.0"
-git tag v1.6.0
+git commit -m "chore: release v1.6.5"
+git tag v1.6.5
 git push origin main --tags
 ```

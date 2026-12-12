@@ -4,9 +4,9 @@
 
 # MuseDesk
 
-**专为 Muse AI 打造的 Warm Folio 暖纸书卷质感桌面端多账号工作台**
+**专为 Muse AI 及主流网页版 AI / Personal Agent 打造的 Warm Folio 暖纸质感多账号桌面工作台**
 
-同时登录多个 Muse 账号 · 形象与名称实时同步 · 随头像动态配色 · 双 Muse 互动剧场 · 技能 & MCP 一键共享
+支持 Muse AI 多号同登，并一站聚合 ChatGPT、Gemini、Claude、Grok、DeepSeek、豆包、通义千问、Kimi、Manus 等网页 AI · 形象与名称实时同步 · 随头像动态配色 · 双 Muse 互动剧场 · 同题群发对比 · 带上下文接力切号 · 技能 & MCP 共享中心
 
 <p>
   <a href="https://github.com/Uki1206/muse-desk/releases/latest"><img src="https://img.shields.io/github/v/release/Uki1206/muse-desk?style=flat-square&color=2E5242&label=Release" alt="Latest Release" /></a>
@@ -73,6 +73,7 @@
 ## 核心特性
 
 - **彻底防串号**：每个账号拥有独立的 `persist:muse-acct-<id>` Session 分区，Cookie、LocalStorage 与缓存完全隔离；第三方 OAuth 登录弹窗自动继承当前账号分区。
+- **全能 AI / Personal Agent 网址预设 & 兼容**：默认针对 Muse AI 深度优化，同时下拉菜单内置 **ChatGPT、Gemini、Google AI Studio、Claude、Grok、NotebookLM、DeepSeek、豆包、通义千问 / Qwen、Kimi、腾讯元宝、智谱清言、文心一言、Manus、Genspark、Coze 扣子、Perplexity、Poe、MiniMax Agent** 等国内外主流网页 AI 与智能体（支持随时直接输入任意自定义网址），并内置智能浏览器标识伪装完美兼容 Google / Gemini 登录。
 - **多开保活与秒切**：基于 Electron `WebContentsView`，切换账号仅切换视图显隐，保持页面状态不刷新。
 - **双账号左右分屏**：一键开启双屏并排，支持拖拽分割条实时调整比例（25%–75%）。
 - **Warm Folio 暖纸质感界面**：暖纸画布、奶油浮起页面卡片、森林绿墨水强调色、书签丝带角标与 Windows 11 云母材质 (Mica)，提供浅色纸感与深色浓缩双模式。
@@ -87,6 +88,9 @@
 - **带上下文接力切号 (`Ctrl+Shift+H`)**：自动提取当前账号最近几轮对话并切换填入 / 发送至另一个可用账号，可选新开旁聊或标记源账号冷却计时，切号续聊无需手动复制。
 - **同题群发 / 多 AI 并排对比 (`Ctrl+Shift+B`)**：一次输入同时发送至多个勾选账号（Muse / Gemini / DeepSeek 等），自动左右分屏对比回答效果。
 - **后台回复状态监测 & 完成通知**：侧边栏实时显示「回复中…」呼吸脉冲与生成防休眠保护，后台账号答完即刻点亮红点并弹出可点击直达的系统桌面通知。
+- **全局悬浮速问 (`Alt+Shift+Q`) & 截屏直贴 (`Alt+Shift+S`)**：任意软件界面一键唤出悬浮速问条或全屏框选截图，松手后自动附带截图直贴至指定 AI 账号。
+- **AES-256 加密 WebDAV 云同步**：本地端到端加密后通过坚果云 / Nextcloud 等同步账号清单、技能库、记忆卡与偏好（不含登录 Cookie 与 PIN）。
+- **工作区分组 & 共享背景记忆卡**：支持侧边栏按工作区分组筛选与同组休眠；可把个人简介/项目上下文存成记忆卡一键注入任意新号。
 - **实用效率工具**：
   - `Ctrl+1~9` 直达对应账号、`Ctrl+Tab` 轮换账号
   - `Ctrl+T` 账号内多子标签页、`Ctrl+W` 关闭子标签页
@@ -119,7 +123,7 @@ npm run dist
 
 ```bash
 git add .
-git commit -m "chore: release v1.6.0"
-git tag v1.6.0
+git commit -m "chore: release v1.6.5"
+git tag v1.6.5
 git push origin main --tags
 ```
