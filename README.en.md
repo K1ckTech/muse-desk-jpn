@@ -84,6 +84,9 @@ Grab the latest release directly from [GitHub Releases](https://github.com/Uki12
 - **Cross-Muse Scheduled Tasks Digest**: Aggregates scheduled tasks from every Muse account's profile drawer into one unified **Tasks** modal.
 - **Shared Skills & MCP Hub**: Audit installed custom Skills (`SKILL.md`) and remote/stdio MCP tools from your primary account and batch-sync them to any other account in one click.
 - **Full Bilingual UI (`简体中文` / `English`)**: Auto-detects your system locale on launch (`System Auto`), with live switching between Simplified Chinese and English across every UI panel, menu, notification, and built-in prompt inside **Settings → Appearance & Language**.
+- **Context Handoff (`Ctrl+Shift+H`)**: Extract recent conversation turns and carry them over to another account (pre-fill or auto-send), with optional fresh Muse side chat and source cooldown timer.
+- **Prompt Broadcast / Multi-AI Compare (`Ctrl+Shift+B`)**: Send a single prompt sequentially across selected accounts (Muse, Gemini, DeepSeek, etc.) with optional automatic side-by-side Split Compare.
+- **Background Reply Watch & Desktop Alerts**: Displays live `Replying…` indicators in the sidebar and split bar, protects generating accounts from hibernation/throttling, and triggers clickable OS notifications when background replies finish.
 - **Productivity & Privacy Suite**:
   - `Ctrl+1~9` jump to account, `Ctrl+Tab` cycle accounts
   - `Ctrl+T` / `Ctrl+W` sub-tabs per account, `Ctrl+K` Command Palette, `Ctrl+F` find in page
@@ -114,7 +117,7 @@ Push any `v*` tag to trigger `.github/workflows/release.yml`, which typechecks, 
 
 ```bash
 git add .
-git commit -m "chore: release v1.5.5"
-git tag v1.5.5
+git commit -m "chore: release v1.6.0"
+git tag v1.6.0
 git push origin main --tags
 ```

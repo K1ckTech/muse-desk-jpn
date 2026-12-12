@@ -7,6 +7,7 @@ import type {
   AppSnapshot,
   ContextActionEvent,
   DownloadItem,
+  HandoffRequest,
   MuseDeskAPI,
   SharedExtension,
   SharedExtensionDraft,
@@ -66,6 +67,16 @@ const api: MuseDeskAPI = {
     ipcRenderer.invoke('theater:send-text', accountId, text, autoSend),
   theaterNewSideChat: (accountId: string) =>
     ipcRenderer.invoke('theater:new-side-chat', accountId),
+
+  extractConversationContext: (accountId: string, maxMessages?: number) =>
+    ipcRenderer.invoke('handoff:extract-context', accountId, maxMessages),
+  handoffConversation: (req: HandoffRequest) =>
+    ipcRenderer.invoke('handoff:execute', req),
+  broadcastPrompt: (
+    targetAccountIds: string[],
+    text: string,
+    options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
+  ) => ipcRenderer.invoke('broadcast:send', targetAccountIds, text, options),
 
   addExtension: (draft: SharedExtensionDraft) =>
     ipcRenderer.invoke('extensions:add', draft),

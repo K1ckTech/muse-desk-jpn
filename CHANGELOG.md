@@ -1,5 +1,16 @@
 # MuseDesk Changelog
 
+## v1.6.0
+### 中文
+- 新增 **带上下文接力切号（Context Handoff · `Ctrl+Shift+H`）**：自动提取当前账号最近对话上下文，智能推荐非冷却目标账号，支持编辑接力内容、一键新开 Muse 旁聊、顺便标记原账号冷却计时，支持「切换并填入输入框」或「切换并直接发送」
+- 新增 **同题群发 / 多 AI 并排对比（Prompt Broadcast · `Ctrl+Shift+B`）**：一次输入顺序安全群发至多个勾选账号（兼容 Muse AI、Gemini、DeepSeek、ChatGPT、豆包、Kimi 等），支持自动双屏并排对比、可选新开旁聊与逐账号发送状态回显
+- 新增 **后台生成状态监测与回复完成桌面通知**：零重排轻量监测各账号回复进度，侧边栏与分屏栏实时展示橙色呼吸灯与「回复中…」状态，生成期间自动防休眠与后台保活，回复完成后在后台或失焦时点亮未读红点并弹出原生系统桌面通知（点击直达账号，可在设置中随时开关）
+
+### English
+- Added **Context Handoff (`Ctrl+Shift+H`)**: Extracts recent turns from the active chat, auto-suggests a ready non-cooling account, supports editing the handoff prompt, opening a fresh Muse side chat, optionally marking a cooldown timer on the source account, and either pre-filling or auto-sending in one click
+- Added **Prompt Broadcast / Multi-AI Compare (`Ctrl+Shift+B`)**: Sequentially and safely dispatches one prompt across any selected accounts (Muse AI, Gemini, DeepSeek, ChatGPT, Doubao, Kimi, etc.) with optional auto side-by-side Split Compare, optional new side chat, and per-account delivery status
+- Added **Background Reply Watch & Completion Notifications**: Zero-reflow activity monitor tracks active generation with pulsing sidebar/split badges (`Replying…`), shields generating tabs from background hibernation/throttling, lights up unread dots, and triggers clickable native desktop notifications when replies complete (toggleable in Settings)
+
 ## v1.5.5
 ### 中文
 - 新增完整 **中英双语界面与国际化 (i18n)** 支持（响应 GitHub Issue #2）：

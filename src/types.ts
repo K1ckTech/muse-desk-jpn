@@ -22,6 +22,35 @@ export interface ScheduledTask {
   frequency?: string;
 }
 
+export interface ConversationMessage {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface HandoffContextResult {
+  messages: ConversationMessage[];
+  formatted: string;
+}
+
+export interface HandoffRequest {
+  sourceAccountId: string;
+  targetAccountId: string;
+  text: string;
+  autoSend: boolean;
+  openNewSideChat?: boolean;
+  sourceCooldownMinutes?: number | null;
+}
+
+export interface BroadcastTargetResult {
+  accountId: string;
+  ok: boolean;
+  error?: string;
+}
+
+export interface BroadcastResult {
+  results: BroadcastTargetResult[];
+}
+
 export interface SharedExtension {
   id: string;
   kind: 'skill' | 'mcp';
@@ -83,6 +112,7 @@ export interface AccountRuntimeState {
   canGoBack: boolean;
   canGoForward: boolean;
   hasUnread: boolean;
+  isGenerating: boolean;
   lastActiveAt: number;
   tabs: AccountTab[];
   activeTabId: string | null;
@@ -101,6 +131,7 @@ export interface AppSettings {
   minimizeToTray: boolean;
   globalShortcut: string;
   muteNotifications: boolean;
+  notifyOnReplyComplete: boolean;
   autoCheckUpdates: boolean;
   enableMica: boolean;
   pinHash: string;
@@ -202,10 +233,12 @@ export type AcceleratorCommand =
   | { type: 'new-tab' }
   | { type: 'close-tab' }
   | { type: 'lock-app' }
-  | { type: 'toggle-mini' };
+  | { type: 'toggle-mini' }
+  | { type: 'toggle-broadcast' }
+  | { type: 'open-handoff' };
 
 export interface ContextActionEvent {
-  action: 'edit' | 'new-account' | 'open-settings' | 'check-updates';
+  action: 'edit' | 'new-account' | 'open-settings' | 'check-updates' | 'handoff';
   accountId?: string;
 }
 
@@ -241,6 +274,17 @@ export interface MuseDeskAPI {
   theaterExtractLastReply: (accountId: string) => Promise<string | null>;
   theaterSendText: (accountId: string, text: string, autoSend: boolean) => Promise<boolean>;
   theaterNewSideChat: (accountId: string) => Promise<boolean>;
+
+  extractConversationContext: (
+    accountId: string,
+    maxMessages?: number
+  ) => Promise<HandoffContextResult>;
+  handoffConversation: (req: HandoffRequest) => Promise<{ ok: boolean; error?: string }>;
+  broadcastPrompt: (
+    targetAccountIds: string[],
+    text: string,
+    options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
+  ) => Promise<BroadcastResult>;
 
   addExtension: (draft: SharedExtensionDraft) => Promise<SharedExtension>;
   updateExtension: (id: string, patch: Partial<SharedExtension>) => Promise<void>;

@@ -244,14 +244,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       className="rounded-[13px] ring-2 ring-[var(--wf-page)] shadow-xs transition-transform duration-150 group-hover:scale-[1.03]"
                     />
                   )}
+                  {rt?.isGenerating && (
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#C8641E] animate-ping opacity-75 pointer-events-none"
+                    />
+                  )}
                   <span
                     className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-[var(--wf-canvas)] ${
-                      rt?.status === 'loading' ? 'animate-pulse' : ''
+                      rt?.status === 'loading' || rt?.isGenerating ? 'animate-pulse' : ''
                     }`}
-                    style={{ backgroundColor: statusColor }}
+                    style={{
+                      backgroundColor: rt?.isGenerating ? '#C8641E' : statusColor,
+                    }}
                   />
-                  {rt?.hasUnread && (
-                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--wf-flag)] ring-2 ring-[var(--wf-canvas)]" />
+                  {rt?.hasUnread && !rt?.isGenerating && (
+                    <span
+                      title={tr('有新回复', 'New reply')}
+                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--wf-flag)] ring-2 ring-[var(--wf-canvas)]"
+                    />
                   )}
                 </div>
 
@@ -286,7 +296,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           {tr('需重登', 'Re-login')}
                         </span>
                       )}
-                      {acct.cooldownUntil && acct.cooldownUntil > now ? (
+                      {rt?.isGenerating ? (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9.5px] font-medium bg-[#C8641E]/15 text-[#C8641E] shrink-0">
+                          {tr('回复中…', 'Replying…')}
+                        </span>
+                      ) : acct.cooldownUntil && acct.cooldownUntil > now ? (
                         <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#C8641E] tabular-nums shrink-0">
                           <Clock className="w-2.5 h-2.5" />
                           {formatRemaining(acct.cooldownUntil - now)}

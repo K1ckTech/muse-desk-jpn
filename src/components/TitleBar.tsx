@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowRightLeft,
   ArrowUpCircle,
   Blocks,
   CalendarClock,
@@ -16,6 +17,7 @@ import {
   PanelLeft,
   Pin,
   Plus,
+  Radio,
   RotateCw,
   Search,
   Square,
@@ -45,9 +47,12 @@ interface TitleBarProps {
   hasDownloads: boolean;
   downloadsOpen: boolean;
   findOpen: boolean;
+  broadcastOpen: boolean;
   onToggleSidebar: () => void;
   onSelectAccount: (id: string) => void;
   onToggleFind: () => void;
+  onToggleBroadcast: () => void;
+  onOpenHandoff: () => void;
   onToggleDownloads: () => void;
   onOpenCommandPalette: () => void;
   onOpenTasks: () => void;
@@ -85,9 +90,12 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   hasDownloads,
   downloadsOpen,
   findOpen,
+  broadcastOpen,
   onToggleSidebar,
   onSelectAccount,
   onToggleFind,
+  onToggleBroadcast,
+  onOpenHandoff,
   onToggleDownloads,
   onOpenCommandPalette,
   onOpenTasks,
@@ -438,6 +446,32 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             <span className="hidden lg:inline">
               {split.enabled ? tr('分屏中', 'Split On') : tr('分屏', 'Split')}
             </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={accounts.length < 2}
+            onClick={onToggleBroadcast}
+            title={tr(`同题群发 / 并排对比 (${modKey}Shift+B)`, `Prompt Broadcast (${modKey}Shift+B)`)}
+            className={`wf-press h-6 px-2 rounded-full flex items-center gap-1 text-[11px] font-medium disabled:opacity-30 ${
+              broadcastOpen
+                ? 'text-[var(--wf-accent)] bg-[var(--wf-page)] shadow-2xs'
+                : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)]'
+            }`}
+          >
+            <Radio className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{tr('群发', 'Broadcast')}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={accounts.length < 2 || !focusedAccount}
+            onClick={onOpenHandoff}
+            title={tr(`带上下文接力切号 (${modKey}Shift+H)`, `Context Handoff (${modKey}Shift+H)`)}
+            className="wf-press h-6 px-2 rounded-full flex items-center gap-1 text-[11px] font-medium text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)] disabled:opacity-30"
+          >
+            <ArrowRightLeft className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{tr('接力', 'Handoff')}</span>
           </button>
 
           {focusedAccount && (

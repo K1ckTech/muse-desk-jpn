@@ -558,6 +558,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </label>
 
+            <label className="flex items-center justify-between py-1 cursor-pointer">
+              <span className="text-[12.5px] text-[var(--wf-ink)]">
+                {tr(
+                  '后台回复完成时发送桌面通知',
+                  'Desktop notification when background replies finish'
+                )}
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.notifyOnReplyComplete}
+                onChange={(e) =>
+                  void onUpdateSettings({ notifyOnReplyComplete: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--wf-accent)]"
+              />
+            </label>
+
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">

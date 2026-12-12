@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRightLeft,
   Blocks,
   CalendarClock,
   Columns2,
@@ -9,6 +10,7 @@ import {
   MoonStar,
   Pin,
   Plus,
+  Radio,
   RefreshCw,
   Search,
   Settings,
@@ -43,6 +45,8 @@ interface CommandPaletteProps {
   onCreateTab: () => void;
   onToggleAlwaysOnTop: () => void;
   onToggleMiniMode: () => void;
+  onToggleBroadcast: () => void;
+  onOpenHandoff: () => void;
   onOpenTasks: () => void;
   onOpenExtensions: () => void;
   onPopOutFocused: () => void;
@@ -68,6 +72,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onCreateTab,
   onToggleAlwaysOnTop,
   onToggleMiniMode,
+  onToggleBroadcast,
+  onOpenHandoff,
   onOpenTasks,
   onOpenExtensions,
   onPopOutFocused,
@@ -145,6 +151,28 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         icon: <Minimize2 className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: onToggleMiniMode,
       },
+      ...(accounts.length >= 2
+        ? [
+            {
+              id: 'action-broadcast',
+              label: tr('同题群发 / 多 AI 并排对比', 'Prompt Broadcast / Multi-AI Compare'),
+              badge: `${modKey}Shift+B`,
+              icon: <Radio className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
+              run: onToggleBroadcast,
+            },
+            ...(hasFocusedAccount
+              ? [
+                  {
+                    id: 'action-handoff',
+                    label: tr('带上下文接力切号', 'Context Handoff to Another Account'),
+                    badge: `${modKey}Shift+H`,
+                    icon: <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
+                    run: onOpenHandoff,
+                  },
+                ]
+              : []),
+          ]
+        : []),
       {
         id: 'action-tasks',
         label: tr('查看多号预定任务看板', 'Open Scheduled Tasks Digest'),
@@ -233,6 +261,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onCreateTab,
     onToggleAlwaysOnTop,
     onToggleMiniMode,
+    onToggleBroadcast,
+    onOpenHandoff,
     onOpenTasks,
     onOpenExtensions,
     onPopOutFocused,

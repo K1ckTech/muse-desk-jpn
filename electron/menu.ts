@@ -23,6 +23,11 @@ export function showAccountContextMenu(
   const t = (zh: string, en: string) => tr(lang, zh, en);
   const runtime = viewManager.getSnapshot().runtime[accountId];
   const split = store.getSplit();
+  const focusedId = split.enabled
+    ? split.focusedPane === 'secondary' && split.secondaryId
+      ? split.secondaryId
+      : split.primaryId
+    : store.getAll().activeAccountId;
   const isSleeping = !runtime || runtime.status === 'sleeping';
   const isSecondary = split.enabled && split.secondaryId === accountId;
 
@@ -48,6 +53,19 @@ export function showAccountContextMenu(
       label: t('在独立窗口打开（副屏）', 'Pop Out in New Window'),
       click: () => void viewManager.popOutAccount(accountId),
     },
+    ...(focusedId && focusedId !== accountId
+      ? [
+          {
+            label: t('从当前账号接力到这里…', 'Handoff Current Chat Here…'),
+            click: () => {
+              mainWindow.webContents.send('context:action', {
+                action: 'handoff',
+                accountId,
+              });
+            },
+          } as Electron.MenuItemConstructorOptions,
+        ]
+      : []),
     {
       label: t('新建子标签页 (Ctrl+T)', 'New Sub-Tab'),
       click: () => void viewManager.createTab(accountId),

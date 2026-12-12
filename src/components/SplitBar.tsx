@@ -1,24 +1,30 @@
 import React from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { Radio, Sparkles, X } from 'lucide-react';
 import { useI18n } from '../i18n';
-import type { Account, SplitState } from '../types';
+import type { Account, AccountRuntimeState, SplitState } from '../types';
 import { DefaultMuseAvatar } from './DefaultMuseAvatar';
 
 interface SplitBarProps {
   accounts: Account[];
+  runtime: Record<string, AccountRuntimeState>;
   split: SplitState;
   theaterOpen: boolean;
+  broadcastOpen: boolean;
   onFocusPane: (pane: 'primary' | 'secondary') => void;
   onToggleTheater: () => void;
+  onToggleBroadcast: () => void;
   onCloseSplit: () => void;
 }
 
 export const SplitBar: React.FC<SplitBarProps> = ({
   accounts,
+  runtime,
   split,
   theaterOpen,
+  broadcastOpen,
   onFocusPane,
   onToggleTheater,
+  onToggleBroadcast,
   onCloseSplit,
 }) => {
   const { tr } = useI18n();
@@ -62,6 +68,12 @@ export const SplitBar: React.FC<SplitBarProps> = ({
           <DefaultMuseAvatar color={acct.color} size={16} className="rounded-full" />
         )}
         <span className="font-editorial text-[13px] truncate">{acct.name}</span>
+        {runtime[acct.id]?.isGenerating && (
+          <span
+            title={tr('正在生成回复…', 'Replying…')}
+            className="w-2 h-2 rounded-full bg-[#C8641E] animate-pulse shrink-0"
+          />
+        )}
       </button>
     );
   };
@@ -70,6 +82,19 @@ export const SplitBar: React.FC<SplitBarProps> = ({
     <div className="mb-2 h-8 p-0.5 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] flex items-center gap-1 shrink-0">
       {renderPaneBadge(primary, 'primary', tr('左屏', 'Left'))}
       {renderPaneBadge(secondary, 'secondary', tr('右屏', 'Right'))}
+      <button
+        type="button"
+        onClick={onToggleBroadcast}
+        title={tr('打开/关闭同题群发栏', 'Toggle Prompt Broadcast Bar')}
+        className={`wf-press h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
+          broadcastOpen
+            ? 'bg-[var(--wf-accent)] text-[var(--wf-page)]'
+            : 'bg-[var(--wf-page)] text-[var(--wf-ink)] border border-[var(--wf-hairline)] hover:bg-[var(--wf-accent-soft)]'
+        }`}
+      >
+        <Radio className="w-3 h-3 text-current" />
+        <span>{tr('同题群发', 'Broadcast')}</span>
+      </button>
       <button
         type="button"
         onClick={onToggleTheater}

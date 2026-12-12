@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccountModal } from './components/AccountModal';
+import { BroadcastBar } from './components/BroadcastBar';
 import { CommandPalette } from './components/CommandPalette';
 import { DownloadBar } from './components/DownloadBar';
 import { FindBar } from './components/FindBar';
+import { HandoffModal } from './components/HandoffModal';
 import { LockScreen } from './components/LockScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
@@ -22,6 +24,7 @@ import type {
   AppSettings,
   AppSnapshot,
   DownloadItem,
+  HandoffRequest,
   ThemeMode,
   UpdateState,
 } from './types';
@@ -39,24 +42,39 @@ export const App: React.FC = () => {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [tasksModalOpen, setTasksModalOpen] = useState(false);
   const [extensionsModalOpen, setExtensionsModalOpen] = useState(false);
+  const [handoffModalOpen, setHandoffModalOpen] = useState(false);
+  const [handoffTargetId, setHandoffTargetId] = useState<string | null>(null);
   const [theaterOpen, setTheaterOpen] = useState(false);
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null);
   const [backdropImage, setBackdropImage] = useState<string | null>(null);
   const [updateState, setUpdateState] = useState<UpdateState>({
     status: 'idle',
-    currentVersion: '1.5.5',
+    currentVersion: '1.6.0',
     canAutoInstall: false,
   });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapshotRef = useRef<AppSnapshot | null>(null);
   snapshotRef.current = snapshot;
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((text: string, isError = false) => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToastMessage({ text, isError });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 4200);
+  }, []);
 
   const anyOverlayOpen =
     accountModalOpen ||
     settingsModalOpen ||
     commandPaletteOpen ||
     tasksModalOpen ||
-    extensionsModalOpen;
+    extensionsModalOpen ||
+    handoffModalOpen;
 
   // Apply resolved theme, language, and Mica attributes to root element
   useEffect(() => {
@@ -159,6 +177,18 @@ export const App: React.FC = () => {
       case 'toggle-mini':
         void window.museDesk.toggleMiniMode();
         break;
+      case 'toggle-broadcast':
+        if (snap.accounts.length >= 2) {
+          setTheaterOpen(false);
+          setBroadcastOpen((v) => !v);
+        }
+        break;
+      case 'open-handoff':
+        if (snap.accounts.length >= 2) {
+          setHandoffTargetId(null);
+          void openModalWithBackdrop(() => setHandoffModalOpen(true));
+        }
+        break;
     }
   }, [commandPaletteOpen, openModalWithBackdrop]);
 
@@ -197,6 +227,9 @@ export const App: React.FC = () => {
       } else if (evt.action === 'check-updates') {
         void openModalWithBackdrop(() => setSettingsModalOpen(true));
         void window.museDesk.checkForUpdates();
+      } else if (evt.action === 'handoff' && evt.accountId && snap && snap.accounts.length >= 2) {
+        setHandoffTargetId(evt.accountId);
+        void openModalWithBackdrop(() => setHandoffModalOpen(true));
       }
     });
     const unsubFind = window.museDesk.onFindResult((res) => setFindMatchInfo(res));
@@ -227,6 +260,12 @@ export const App: React.FC = () => {
       if (e.key === 'Tab') {
         e.preventDefault();
         handleAccelerator({ type: 'cycle-account', delta: e.shiftKey ? -1 : 1 });
+      } else if (lower === 'b' && e.shiftKey) {
+        e.preventDefault();
+        handleAccelerator({ type: 'toggle-broadcast' });
+      } else if (lower === 'h' && e.shiftKey) {
+        e.preventDefault();
+        handleAccelerator({ type: 'open-handoff' });
       } else if (lower === 'k' && !e.shiftKey) {
         e.preventDefault();
         handleAccelerator({ type: 'command-palette' });
@@ -308,6 +347,7 @@ export const App: React.FC = () => {
     snapshot?.split.focusedPane,
     snapshot?.isMiniMode,
     theaterOpen,
+    broadcastOpen,
     snapshot?.runtime,
   ]);
 
@@ -399,6 +439,39 @@ export const App: React.FC = () => {
   const handleUpdateSettings = (patch: Partial<AppSettings>) =>
     window.museDesk.updateSettings(patch);
 
+  const toggleBroadcastBar = () => {
+    setTheaterOpen(false);
+    setBroadcastOpen((v) => !v);
+  };
+
+  const openHandoffDialog = (targetId: string | null = null) => {
+    setHandoffTargetId(targetId);
+    void openModalWithBackdrop(() => setHandoffModalOpen(true));
+  };
+
+  const handleExecuteHandoff = async (req: HandoffRequest) => {
+    const res = await window.museDesk.handoffConversation(req);
+    const isEn = snapshot.resolvedLanguage === 'en-US';
+    const targetName =
+      snapshot.accounts.find((a) => a.id === req.targetAccountId)?.name ?? '';
+    if (res.ok) {
+      showToast(
+        req.autoSend
+          ? isEn
+            ? `Context handed off & sent to "${targetName}"`
+            : `已接力发送至「${targetName}」`
+          : isEn
+            ? `Context pre-filled into "${targetName}"`
+            : `已切到「${targetName}」并填入接力上下文`
+      );
+    } else {
+      showToast(
+        res.error || (isEn ? 'Handoff failed' : '接力失败'),
+        true
+      );
+    }
+  };
+
   return (
     <I18nProvider lang={snapshot.resolvedLanguage}>
       <div className="h-screen w-screen flex flex-col bg-[var(--wf-canvas)] text-[var(--wf-ink)] overflow-hidden">
@@ -421,6 +494,7 @@ export const App: React.FC = () => {
         hasDownloads={downloads.length > 0}
         downloadsOpen={downloadsOpen}
         findOpen={findOpen}
+        broadcastOpen={broadcastOpen}
         onToggleSidebar={() =>
           void window.museDesk.updateSettings({
             sidebarCollapsed: !snapshot.settings.sidebarCollapsed,
@@ -428,6 +502,8 @@ export const App: React.FC = () => {
         }
         onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
         onToggleFind={() => setFindOpen((v) => !v)}
+        onToggleBroadcast={toggleBroadcastBar}
+        onOpenHandoff={() => openHandoffDialog(null)}
         onToggleDownloads={() => setDownloadsOpen((v) => !v)}
         onOpenCommandPalette={() =>
           void openModalWithBackdrop(() => setCommandPaletteOpen(true))
@@ -483,14 +559,28 @@ export const App: React.FC = () => {
         <main className="flex-1 min-w-0 min-h-0 flex flex-col">
           <SplitBar
             accounts={snapshot.accounts}
+            runtime={snapshot.runtime}
             split={snapshot.split}
             theaterOpen={theaterOpen}
+            broadcastOpen={broadcastOpen}
             onFocusPane={(pane) => void window.museDesk.setFocusedPane(pane)}
-            onToggleTheater={() => setTheaterOpen((v) => !v)}
+            onToggleTheater={() => {
+              setBroadcastOpen(false);
+              setTheaterOpen((v) => !v);
+            }}
+            onToggleBroadcast={toggleBroadcastBar}
             onCloseSplit={() => {
               setTheaterOpen(false);
               void window.museDesk.setSplitEnabled(false);
             }}
+          />
+
+          <BroadcastBar
+            open={broadcastOpen}
+            accounts={snapshot.accounts}
+            activeAccountId={snapshot.activeAccountId}
+            split={snapshot.split}
+            onClose={() => setBroadcastOpen(false)}
           />
 
           <TheaterBar
@@ -596,6 +686,8 @@ export const App: React.FC = () => {
         onCreateTab={() => void window.museDesk.createTab()}
         onToggleAlwaysOnTop={() => void window.museDesk.toggleAlwaysOnTop()}
         onToggleMiniMode={() => void window.museDesk.toggleMiniMode()}
+        onToggleBroadcast={toggleBroadcastBar}
+        onOpenHandoff={() => openHandoffDialog(null)}
         onOpenTasks={() =>
           void openModalWithBackdrop(() => setTasksModalOpen(true))
         }
@@ -632,6 +724,27 @@ export const App: React.FC = () => {
         onClose={() => setExtensionsModalOpen(false)}
         onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
       />
+
+      <HandoffModal
+        open={handoffModalOpen}
+        accounts={snapshot.accounts}
+        sourceAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
+        initialTargetAccountId={handoffTargetId}
+        onClose={() => setHandoffModalOpen(false)}
+        onExecuteHandoff={handleExecuteHandoff}
+      />
+
+      {toastMessage && (
+        <div
+          className={`fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full text-[12px] font-medium shadow-[var(--wf-shadow-card)] border backdrop-blur-md transition-all ${
+            toastMessage.isError
+              ? 'bg-[var(--wf-page)] border-[var(--wf-flag)]/40 text-[var(--wf-flag)]'
+              : 'bg-[var(--wf-page)] border-[var(--wf-accent)]/35 text-[var(--wf-ink)]'
+          }`}
+        >
+          {toastMessage.text}
+        </div>
+      )}
 
       <LockScreen
         open={snapshot.isLocked}

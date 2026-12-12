@@ -17,6 +17,7 @@ import type {
   Account,
   AccountDraft,
   AppSettings,
+  HandoffRequest,
   ResolvedLanguage,
   SharedExtension,
   SharedExtensionDraft,
@@ -508,6 +509,23 @@ function registerIpcHandlers(): void {
   );
   ipcMain.handle('theater:new-side-chat', (_e, accountId: string) =>
     viewManager.theaterNewSideChat(accountId)
+  );
+  ipcMain.handle(
+    'handoff:extract-context',
+    (_e, accountId: string, maxMessages?: number) =>
+      viewManager.extractConversationContext(accountId, maxMessages)
+  );
+  ipcMain.handle('handoff:execute', (_e, req: HandoffRequest) =>
+    viewManager.handoffConversation(req)
+  );
+  ipcMain.handle(
+    'broadcast:send',
+    (
+      _e,
+      targetAccountIds: string[],
+      text: string,
+      options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
+    ) => viewManager.broadcastPrompt(targetAccountIds, text, options)
   );
   ipcMain.handle('extensions:add', (_e, draft: SharedExtensionDraft) =>
     viewManager.addExtension(draft)

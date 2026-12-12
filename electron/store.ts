@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   minimizeToTray: true,
   globalShortcut: 'Alt+Shift+M',
   muteNotifications: false,
+  notifyOnReplyComplete: true,
   autoCheckUpdates: true,
   enableMica: true,
   pinHash: '',

@@ -16,12 +16,22 @@ import type {
   AccountTab,
   AppSettings,
   AppSnapshot,
+  BroadcastResult,
+  BroadcastTargetResult,
   DownloadItem,
+  HandoffContextResult,
+  HandoffRequest,
   ResolvedLanguage,
   SharedExtension,
   SharedExtensionDraft,
   StageBounds,
 } from '../src/types';
+import {
+  type AccountActivityTracker,
+  createActivityTracker,
+  evaluateActivityStep,
+  probeAccountActivity,
+} from './activityMonitor';
 import { extractAccentFromDataUrl } from './colorExtract';
 import {
   buildBatchSyncPrompt,
@@ -36,7 +46,10 @@ import { ConfigStore } from './store';
 import {
   clickNewSideChat,
   extractLastAssistantReply,
+  extractRecentConversation,
+  injectMessageUniversal,
   injectTheaterMessage,
+  waitForComposerReady,
 } from './theater';
 import { configureSessionUserAgent, resolveUserAgentForUrl } from './userAgent';
 
@@ -95,6 +108,10 @@ export class ViewManager {
   private metricsTimer: NodeJS.Timeout | null = null;
   private cooldownTimer: NodeJS.Timeout | null = null;
   private profilePollTimer: NodeJS.Timeout | null = null;
+  private activityPollTimer: NodeJS.Timeout | null = null;
+  private activityTick = 0;
+  private activityTrackers = new Map<string, AccountActivityTracker>();
+  private probingActivity = new Set<string>();
   private onStateChanged?: () => void;
   private getWindowFlags: () => {
     isAlwaysOnTop: boolean;
@@ -136,6 +153,18 @@ export class ViewManager {
     this.metricsTimer = setInterval(() => this.refreshMemoryMetrics(), 15_000);
     this.cooldownTimer = setInterval(() => this.checkCooldowns(), 15_000);
     this.profilePollTimer = setInterval(() => this.pollVisibleAccountProfiles(), 45_000);
+    this.activityPollTimer = setInterval(() => void this.pollAccountActivity(), 2500);
+    this.mainWindow.on('focus', () => {
+      let cleared = false;
+      for (const id of this.getVisibleIds()) {
+        const rt = this.runtime.get(id);
+        if (rt && rt.hasUnread) {
+          rt.hasUnread = false;
+          cleared = true;
+        }
+      }
+      if (cleared) this.emitSnapshot();
+    });
     nativeTheme.on('updated', () => this.emitSnapshot());
   }
 
@@ -147,6 +176,7 @@ export class ViewManager {
       canGoBack: false,
       canGoForward: false,
       hasUnread: false,
+      isGenerating: false,
       lastActiveAt: Date.now(),
       tabs: [],
       activeTabId: null,
@@ -300,6 +330,10 @@ export class ViewManager {
       const lower = input.key.toLowerCase();
       if (input.key === 'Tab') {
         sendAccel({ type: 'cycle-account', delta: input.shift ? -1 : 1 });
+      } else if (lower === 'b' && input.shift) {
+        sendAccel({ type: 'toggle-broadcast' });
+      } else if (lower === 'h' && input.shift) {
+        sendAccel({ type: 'open-handoff' });
       } else if (lower === 'k' && !input.shift) {
         sendAccel({ type: 'command-palette' });
       } else if (lower === 'f' && !input.shift) {
@@ -476,9 +510,11 @@ export class ViewManager {
 
     wc.on('did-start-loading', () => {
       tab.loading = true;
+      this.activityTrackers.delete(account.id);
       const rt = this.runtime.get(account.id);
       if (rt && isActiveTab()) {
         rt.status = 'loading';
+        rt.isGenerating = false;
         rt.errorMessage = undefined;
       }
       this.syncTabListToRuntime(account.id);
@@ -487,7 +523,9 @@ export class ViewManager {
 
     wc.on('did-stop-loading', () => {
       tab.loading = false;
-      wc.setBackgroundThrottling(!this.isAccountVisible(account.id));
+      const tracker = this.activityTrackers.get(account.id);
+      const keepWarm = Boolean(tracker?.wasGenerating || (tracker && Date.now() < tracker.watchBoostUntil));
+      wc.setBackgroundThrottling(!this.isAccountVisible(account.id) && !keepWarm);
       const rt = this.runtime.get(account.id);
       if (rt && isActiveTab() && rt.status !== 'error') {
         rt.status = 'active';
@@ -511,7 +549,10 @@ export class ViewManager {
       this.emitSnapshot();
     });
 
-    wc.on('did-navigate', () => syncNav());
+    wc.on('did-navigate', () => {
+      this.activityTrackers.delete(account.id);
+      syncNav();
+    });
     wc.on('did-navigate-in-page', () => syncNav());
 
     wc.on('page-title-updated', (_event, title) => {
@@ -523,6 +564,8 @@ export class ViewManager {
       }
       if (
         changed &&
+        tab.hadAuthenticatedPage &&
+        !tab.loading &&
         !this.isAccountVisible(account.id) &&
         !this.store.getSettings().muteNotifications
       ) {
@@ -727,6 +770,187 @@ export class ViewManager {
     const tab = this.getActiveTab(accountId);
     if (!tab || tab.view.webContents.isDestroyed()) return false;
     return clickNewSideChat(tab.view.webContents);
+  }
+
+  public async extractConversationContext(
+    accountId: string,
+    maxMessages = 6
+  ): Promise<HandoffContextResult> {
+    const tab = this.getActiveTab(accountId);
+    if (!tab || tab.view.webContents.isDestroyed()) {
+      return { messages: [], formatted: '' };
+    }
+    return extractRecentConversation(tab.view.webContents, maxMessages);
+  }
+
+  public async handoffConversation(
+    req: HandoffRequest
+  ): Promise<{ ok: boolean; error?: string }> {
+    const lang = this.getResolvedLanguage();
+    const t = (zh: string, en: string) => tr(lang, zh, en);
+
+    const sourceAcct = this.store.getAccount(req.sourceAccountId);
+    const targetAcct = this.store.getAccount(req.targetAccountId);
+    if (!sourceAcct || !targetAcct) {
+      return { ok: false, error: t('源账号或目标账号不存在', 'Source or target account not found') };
+    }
+    if (!req.text.trim()) {
+      return { ok: false, error: t('接力内容不能为空', 'Handoff text cannot be empty') };
+    }
+
+    this.overlayVisible = false;
+    await this.activateAccount(req.targetAccountId);
+    this.syncLayout();
+
+    const targetTab = this.getActiveTab(req.targetAccountId);
+    if (!targetTab || targetTab.view.webContents.isDestroyed()) {
+      return { ok: false, error: t('目标账号页面尚未就绪', 'Target account page is not ready') };
+    }
+
+    const wc = targetTab.view.webContents;
+    wc.setBackgroundThrottling(false);
+
+    const ready = await waitForComposerReady(wc, 15_000);
+    if (!ready) {
+      return {
+        ok: false,
+        error: t(
+          `「${targetAcct.name}」输入框加载超时，请确认已登录并处于对话页`,
+          `Composer timed out in "${targetAcct.name}". Ensure it is signed in on a chat page.`
+        ),
+      };
+    }
+
+    if (req.openNewSideChat && isMuseHost(targetTab.url)) {
+      await clickNewSideChat(wc);
+      await new Promise((r) => setTimeout(r, 450));
+      await waitForComposerReady(wc, 4000);
+    }
+
+    const ok = await injectMessageUniversal(wc, req.text, req.autoSend, true);
+    if (!ok) {
+      return {
+        ok: false,
+        error: t(
+          `未能在「${targetAcct.name}」中写入接力消息`,
+          `Failed to inject handoff message into "${targetAcct.name}"`
+        ),
+      };
+    }
+
+    if (req.autoSend) {
+      const tracker = this.activityTrackers.get(req.targetAccountId) ?? createActivityTracker();
+      tracker.watchBoostUntil = Date.now() + 90_000;
+      this.activityTrackers.set(req.targetAccountId, tracker);
+    }
+
+    if (req.sourceCooldownMinutes && req.sourceCooldownMinutes > 0) {
+      await this.setAccountCooldown(req.sourceAccountId, req.sourceCooldownMinutes);
+    }
+
+    return { ok: true };
+  }
+
+  public async broadcastPrompt(
+    targetAccountIds: string[],
+    text: string,
+    options?: { openNewSideChat?: boolean; splitFirstTwo?: boolean }
+  ): Promise<BroadcastResult> {
+    const lang = this.getResolvedLanguage();
+    const t = (zh: string, en: string) => tr(lang, zh, en);
+    const cleanText = text.trim();
+    const uniqueIds = Array.from(new Set(targetAccountIds)).filter((id) =>
+      Boolean(this.store.getAccount(id))
+    );
+
+    if (!cleanText || uniqueIds.length === 0) {
+      return { results: [] };
+    }
+
+    const activeFirst = this.store.getAccount(uniqueIds[0]);
+    if (options?.splitFirstTwo && uniqueIds.length >= 2) {
+      this.store.setActiveAccountId(uniqueIds[0]);
+      this.store.updateSplit({
+        enabled: true,
+        primaryId: uniqueIds[0],
+        secondaryId: uniqueIds[1],
+        focusedPane: 'primary',
+      });
+    } else if (activeFirst) {
+      const visible = new Set(this.getVisibleIds());
+      if (!visible.has(uniqueIds[0])) {
+        await this.activateAccount(uniqueIds[0]);
+      }
+    }
+
+    const protectedSet = new Set(uniqueIds);
+    const results: BroadcastTargetResult[] = [];
+
+    for (const id of uniqueIds) {
+      const acct = this.store.getAccount(id);
+      if (!acct) {
+        results.push({ accountId: id, ok: false, error: t('账号不存在', 'Account not found') });
+        continue;
+      }
+
+      const rt = this.getOrInitRuntime(acct);
+      rt.lastActiveAt = Date.now();
+      const tab = await this.ensureAccountHasTab(acct);
+      this.enforceMaxActiveAccounts(protectedSet);
+
+      if (tab.view.webContents.isDestroyed()) {
+        results.push({ accountId: id, ok: false, error: t('视图已销毁', 'View destroyed') });
+        continue;
+      }
+
+      const wc = tab.view.webContents;
+      const bounds = tab.view.getBounds();
+      if (bounds.width === 0 || bounds.height === 0) {
+        const sw = this.stageBounds.width > 40 ? this.stageBounds.width : 900;
+        const sh = this.stageBounds.height > 40 ? this.stageBounds.height : 700;
+        tab.view.setBounds({
+          x: this.stageBounds.x,
+          y: this.stageBounds.y,
+          width: sw,
+          height: sh,
+        });
+      }
+
+      wc.setBackgroundThrottling(false);
+      const tracker = this.activityTrackers.get(id) ?? createActivityTracker();
+      tracker.watchBoostUntil = Date.now() + 90_000;
+      this.activityTrackers.set(id, tracker);
+
+      const ready = await waitForComposerReady(wc, 12_000);
+      if (!ready) {
+        results.push({
+          accountId: id,
+          ok: false,
+          error: t('页面输入框未就绪', 'Composer not ready'),
+        });
+        continue;
+      }
+
+      if (options?.openNewSideChat && isMuseHost(tab.url)) {
+        await clickNewSideChat(wc);
+        await new Promise((r) => setTimeout(r, 450));
+        await waitForComposerReady(wc, 4000);
+      }
+
+      const visible = this.isAccountVisible(id);
+      const ok = await injectMessageUniversal(wc, cleanText, true, visible);
+      results.push({
+        accountId: id,
+        ok,
+        error: ok ? undefined : t('发送失败（未找到输入框）', 'Send failed (composer missing)'),
+      });
+
+      await new Promise((r) => setTimeout(r, 150));
+    }
+
+    this.syncLayout();
+    this.emitSnapshot();
+    return { results };
   }
 
   public addExtension(draft: SharedExtensionDraft): SharedExtension {
@@ -1000,7 +1224,11 @@ export class ViewManager {
         if (!acctVisible || !isActiveTab) {
           tab.view.setVisible(false);
           if (!tab.view.webContents.isDestroyed()) {
-            tab.view.webContents.setBackgroundThrottling(true);
+            const tracker = this.activityTrackers.get(acctId);
+            const keepWarm =
+              isActiveTab &&
+              Boolean(tracker?.wasGenerating || (tracker && Date.now() < tracker.watchBoostUntil));
+            tab.view.webContents.setBackgroundThrottling(!keepWarm);
           }
           continue;
         }
@@ -1175,6 +1403,7 @@ export class ViewManager {
           this.accountTabs.has(acct.id) &&
           !visible.has(acct.id) &&
           !acct.pinned &&
+          !this.runtime.get(acct.id)?.isGenerating &&
           !protectedIds?.has(acct.id)
       )
       .sort((a, b) => {
@@ -1222,8 +1451,16 @@ export class ViewManager {
 
     const primaryAcct = this.store.getAccount(primaryId);
     const secondaryAcct = this.store.getAccount(candidateSecondary);
-    if (primaryAcct) await this.ensureAccountHasTab(primaryAcct);
-    if (secondaryAcct) await this.ensureAccountHasTab(secondaryAcct);
+    if (primaryAcct) {
+      await this.ensureAccountHasTab(primaryAcct);
+      const prt = this.runtime.get(primaryId);
+      if (prt) prt.hasUnread = false;
+    }
+    if (secondaryAcct) {
+      await this.ensureAccountHasTab(secondaryAcct);
+      const srt = this.runtime.get(candidateSecondary);
+      if (srt) srt.hasUnread = false;
+    }
     this.enforceMaxActiveAccounts(new Set([primaryId, candidateSecondary]));
     this.syncLayout();
     this.emitSnapshot();
@@ -1264,10 +1501,13 @@ export class ViewManager {
       this.accountTabs.delete(id);
     }
 
+    this.clearProfileSyncTimers(id);
+    this.activityTrackers.delete(id);
     const account = this.store.getAccount(id);
     if (account) {
       const rt = this.getOrInitRuntime(account);
       rt.status = 'sleeping';
+      rt.isGenerating = false;
       rt.canGoBack = false;
       rt.canGoForward = false;
       rt.tabs = [];
@@ -1306,9 +1546,106 @@ export class ViewManager {
     for (const acct of this.store.getAccounts()) {
       if (visible.has(acct.id) || acct.pinned || !this.accountTabs.has(acct.id)) continue;
       const rt = this.runtime.get(acct.id);
+      if (rt?.isGenerating) continue;
       if (rt && rt.lastActiveAt < cutoff) {
         this.hibernateAccount(acct.id);
       }
+    }
+  }
+
+  private async pollAccountActivity(): Promise<void> {
+    if (this.mainWindow.isDestroyed()) return;
+    this.activityTick += 1;
+    const settings = this.store.getSettings();
+    const lang = this.getResolvedLanguage();
+    const now = Date.now();
+    let changed = false;
+
+    const tasks: Promise<void>[] = [];
+    for (const acct of this.store.getAccounts()) {
+      const tab = this.getActiveTab(acct.id);
+      if (!tab || tab.loading || tab.view.webContents.isDestroyed()) continue;
+      if (isLoginPageUrl(tab.view.webContents.getURL() || acct.url)) continue;
+      if (this.probingActivity.has(acct.id)) continue;
+
+      const tracker = this.activityTrackers.get(acct.id) ?? createActivityTracker();
+      this.activityTrackers.set(acct.id, tracker);
+
+      const isUrgent = tracker.wasGenerating || now < tracker.watchBoostUntil;
+      if (!isUrgent && this.activityTick % 2 !== 0) continue;
+
+      this.probingActivity.add(acct.id);
+      tasks.push(
+        (async () => {
+          try {
+            const probe = await probeAccountActivity(tab.view.webContents);
+            if (!probe) return;
+            const prevTracker = this.activityTrackers.get(acct.id) ?? tracker;
+            const evalRes = evaluateActivityStep(prevTracker, probe, now);
+            evalRes.nextTracker.watchBoostUntil = prevTracker.watchBoostUntil;
+            if (evalRes.justCompleted) {
+              evalRes.nextTracker.watchBoostUntil = 0;
+            }
+            this.activityTrackers.set(acct.id, evalRes.nextTracker);
+
+            const rt = this.getOrInitRuntime(acct);
+            if (rt.isGenerating !== evalRes.isGenerating) {
+              rt.isGenerating = evalRes.isGenerating;
+              changed = true;
+            }
+
+            const visible = this.isAccountVisible(acct.id);
+            if (!visible && !evalRes.nextTracker.wasGenerating && now >= evalRes.nextTracker.watchBoostUntil) {
+              if (!tab.view.webContents.isDestroyed()) {
+                tab.view.webContents.setBackgroundThrottling(true);
+              }
+            }
+
+            if (evalRes.justCompleted) {
+              const windowFocused =
+                !this.mainWindow.isDestroyed() &&
+                this.mainWindow.isFocused() &&
+                !this.mainWindow.isMinimized();
+              if (!visible && !settings.muteNotifications) {
+                if (!rt.hasUnread) {
+                  rt.hasUnread = true;
+                  changed = true;
+                }
+              }
+              if (
+                (!visible || !windowFocused) &&
+                Notification.isSupported() &&
+                settings.notifyOnReplyComplete &&
+                !settings.muteNotifications &&
+                !acct.muted
+              ) {
+                const n = new Notification({
+                  title: tr(lang, `${acct.name} 已完成回复`, `${acct.name} finished replying`),
+                  body:
+                    evalRes.preview ||
+                    tr(lang, '点击查看最新回复', 'Click to view the latest reply'),
+                });
+                n.on('click', () => {
+                  if (!this.mainWindow.isDestroyed()) {
+                    if (this.mainWindow.isMinimized()) this.mainWindow.restore();
+                    this.mainWindow.show();
+                    this.mainWindow.focus();
+                    void this.activateAccount(acct.id);
+                  }
+                });
+                n.show();
+              }
+            }
+          } finally {
+            this.probingActivity.delete(acct.id);
+          }
+        })()
+      );
+    }
+
+    await Promise.all(tasks);
+    if (changed) {
+      this.emitSnapshot();
     }
   }
 
@@ -1495,6 +1832,7 @@ export class ViewManager {
   public deleteAccount(id: string): void {
     this.hibernateAccount(id);
     this.runtime.delete(id);
+    this.activityTrackers.delete(id);
     this.store.deleteAccount(id);
     const nextActive = this.store.getAll().activeAccountId;
     if (nextActive) {
@@ -1701,10 +2039,12 @@ export class ViewManager {
     if (this.metricsTimer) clearInterval(this.metricsTimer);
     if (this.cooldownTimer) clearInterval(this.cooldownTimer);
     if (this.profilePollTimer) clearInterval(this.profilePollTimer);
+    if (this.activityPollTimer) clearInterval(this.activityPollTimer);
     this.hibernateTimer = null;
     this.metricsTimer = null;
     this.cooldownTimer = null;
     this.profilePollTimer = null;
+    this.activityPollTimer = null;
     for (const t of this.prewarmTimers) clearTimeout(t);
     this.prewarmTimers = [];
     for (const id of Array.from(this.profileSyncTimers.keys())) {

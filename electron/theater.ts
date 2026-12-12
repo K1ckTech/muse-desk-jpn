@@ -1,4 +1,5 @@
 import type { WebContents } from 'electron';
+import type { ConversationMessage, HandoffContextResult } from '../src/types';
 
 function buildExtractLastReplyScript(maxLength: number): string {
   return `(() => {
@@ -226,7 +227,7 @@ const FALLBACK_CLICK_SEND_SCRIPT = `(() => {
   const val =
     typeof composer.value === 'string'
       ? composer.value.trim()
-      : (composer.innerText || '').trim();
+      : (composer.innerText || composer.textContent || '').trim();
   if (!val) return true;
 
   let container = composer.parentElement;
@@ -242,22 +243,288 @@ const FALLBACK_CLICK_SEND_SCRIPT = `(() => {
     container = container.parentElement;
   }
 
+  const NON_SEND_RE = /语音|voice|mic|microphone|附加|attach|upload|上传|stop|停止|pause|暂停/i;
+  const EXPLICIT_SEND_RE = /发送|send|submit|提交/i;
   const scope = container || document.body;
-  const btns = Array.from(scope.querySelectorAll('button, [role="button"]')).filter((btn) => {
+
+  const validBtns = Array.from(scope.querySelectorAll('button, [role="button"]')).filter((btn) => {
     if (!isVisible(btn)) return false;
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return false;
+    const meta = [
+      btn.getAttribute('aria-label') || '',
+      btn.getAttribute('title') || '',
+      btn.getAttribute('data-testid') || '',
+      btn.innerText || '',
+    ].join(' ');
+    if (NON_SEND_RE.test(meta)) return false;
     const r = btn.getBoundingClientRect();
     return (
-      r.top >= composerRect.top - 16 &&
-      r.bottom <= composerRect.bottom + 16 &&
-      r.left >= composerRect.left + composerRect.width * 0.6
+      r.top >= composerRect.top - 24 &&
+      r.bottom <= composerRect.bottom + 24 &&
+      r.left >= composerRect.left + composerRect.width * 0.5
     );
   });
-  if (btns.length === 0) return false;
-  btns.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right);
-  const sendBtn = btns[0];
+  if (validBtns.length === 0) return false;
+
+  const explicit = validBtns.filter((btn) => {
+    const meta = [
+      btn.getAttribute('aria-label') || '',
+      btn.getAttribute('title') || '',
+      btn.getAttribute('data-testid') || '',
+      btn.getAttribute('type') || '',
+    ].join(' ');
+    return EXPLICIT_SEND_RE.test(meta);
+  });
+
+  const pool = explicit.length > 0 ? explicit : validBtns;
+  pool.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right);
+  const sendBtn = pool[0];
   if (typeof sendBtn.click === 'function') sendBtn.click();
   return true;
 })()`;
+
+const HAS_COMPOSER_SCRIPT = `(() => {
+  const isVisible = (el) => {
+    if (!el) return false;
+    const st = window.getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 40 && r.height > 16;
+  };
+  const exact = document.querySelector('textarea[aria-label="消息"], textarea[aria-label="Message"]');
+  if (exact && isVisible(exact)) return true;
+  const list = Array.from(
+    document.querySelectorAll('textarea, [contenteditable="true"]')
+  );
+  return list.some(
+    (el) => isVisible(el) && el.getBoundingClientRect().top >= window.innerHeight * 0.45
+  );
+})()`;
+
+const COMPOSER_NON_EMPTY_SCRIPT = `(() => {
+  const isVisible = (el) => {
+    if (!el) return false;
+    const st = window.getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 40 && r.height > 16;
+  };
+  const exact = document.querySelector('textarea[aria-label="消息"], textarea[aria-label="Message"]');
+  const list = Array.from(
+    document.querySelectorAll('textarea, [contenteditable="true"], input[type="text"], input:not([type])')
+  )
+    .filter((el) => isVisible(el) && el.getBoundingClientRect().top >= window.innerHeight * 0.45)
+    .sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top);
+  const target = exact && isVisible(exact) ? exact : list[0];
+  if (!target) return false;
+  const val = typeof target.value === 'string'
+    ? target.value
+    : (target.innerText || target.textContent || '');
+  return val.trim().length > 0;
+})()`;
+
+function buildDomSetComposerScript(text: string): string {
+  return `(() => {
+    const TEXT = ${JSON.stringify(text)};
+    const isVisible = (el) => {
+      if (!el) return false;
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 40 && r.height > 16;
+    };
+    const exact = document.querySelector('textarea[aria-label="消息"], textarea[aria-label="Message"]');
+    const list = Array.from(
+      document.querySelectorAll('textarea, [contenteditable="true"], input[type="text"], input:not([type])')
+    )
+      .filter((el) => isVisible(el) && el.getBoundingClientRect().top >= window.innerHeight * 0.45)
+      .sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top);
+    const target = exact && isVisible(exact) ? exact : list[0];
+    if (!target) return false;
+    target.focus();
+
+    if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {
+      const proto = target instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+      const desc = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (desc && typeof desc.set === 'function') {
+        desc.set.call(target, TEXT);
+      } else {
+        target.value = TEXT;
+      }
+      target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: TEXT }));
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+      return target.value.trim().length > 0;
+    }
+
+    try {
+      const sel = window.getSelection();
+      if (sel) {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      document.execCommand('insertText', false, TEXT);
+    } catch {
+      // ignore execCommand fallback error
+    }
+    if (!((target.innerText || target.textContent || '').trim())) {
+      target.textContent = TEXT;
+      target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: TEXT }));
+    }
+    return ((target.innerText || target.textContent || '').trim().length > 0);
+  })()`;
+}
+
+const DISPATCH_ENTER_SCRIPT = `(() => {
+  const isVisible = (el) => {
+    if (!el) return false;
+    const st = window.getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 40 && r.height > 16;
+  };
+  const exact = document.querySelector('textarea[aria-label="消息"], textarea[aria-label="Message"]');
+  const list = Array.from(
+    document.querySelectorAll('textarea, [contenteditable="true"], input[type="text"], input:not([type])')
+  )
+    .filter((el) => isVisible(el) && el.getBoundingClientRect().top >= window.innerHeight * 0.45)
+    .sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top);
+  const target = exact && isVisible(exact) ? exact : list[0];
+  if (!target) return false;
+  target.focus();
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+  target.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+  return true;
+})()`;
+
+function buildExtractConversationScript(maxMessages: number): string {
+  return `(() => {
+    const MAX_MSGS = ${Math.max(1, Math.min(20, Math.floor(maxMessages)))};
+    const SKIP_RE = /^(聊天|通话|邀请|旁聊|新旁聊|主聊天|消息|搜索|分享我的新形象|我换新形象啦|已连接|未连接|连接中|选项\\d+|\\d{1,2}:\\d{2})$/i;
+    const CLEAN = (s) => (s || '').replace(/\\s+/g, ' ').trim();
+
+    const isVisible = (el) => {
+      if (!el) return false;
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+
+    const isFilteredText = (text) => {
+      if (!text) return true;
+      if (SKIP_RE.test(CLEAN(text))) return true;
+      if (
+        text.startsWith('[以下为双 Muse 趣味互动剧场') ||
+        text.startsWith('[Dual-Muse Theater')
+      ) return true;
+      if (text.includes('我换新形象啦') && text.includes('分享我的新形象')) return true;
+      return false;
+    };
+
+    let colLeft = 0;
+    let colRight = window.innerWidth;
+    let composerTop = window.innerHeight - 60;
+    const composerCandidates = Array.from(
+      document.querySelectorAll('textarea, [contenteditable="true"], input')
+    )
+      .filter((el) => isVisible(el) && el.getBoundingClientRect().top >= window.innerHeight * 0.45 && el.getBoundingClientRect().width > 40)
+      .sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top);
+    if (composerCandidates[0]) {
+      const cr = composerCandidates[0].getBoundingClientRect();
+      composerTop = Math.min(composerTop, cr.top - 8);
+      colLeft = Math.max(0, cr.left - 80);
+      colRight = Math.min(window.innerWidth, cr.right + 80);
+    }
+    const colWidth = Math.max(160, colRight - colLeft);
+
+    const isRightAligned = (r) => {
+      const distLeft = Math.max(0, r.left - colLeft);
+      const distRight = Math.max(0, colRight - r.right);
+      return distRight < distLeft - 14 && r.left > colLeft + colWidth * 0.16;
+    };
+
+    // Tier 1: muse.ai exact bubble classes
+    const rawMuse = Array.from(
+      document.querySelectorAll('[class*="hatch-chat-groupable-bubble"], [class*="hatch-agent-bubble-bg"]')
+    ).filter((el) => {
+      if (!el || el.tagName === 'BUTTON' || !isVisible(el)) return false;
+      if (el.querySelector('textarea, input')) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 12 || r.height < 12) return false;
+      const text = (el.innerText || '').trim();
+      return !isFilteredText(text);
+    });
+
+    const dedupedMuse = rawMuse.filter(
+      (el) => !rawMuse.some((other) => other !== el && el.contains(other) && (other.innerText || '').trim().length >= (el.innerText || '').trim().length * 0.85)
+    );
+
+    if (dedupedMuse.length > 0) {
+      const items = dedupedMuse.map((el) => {
+        const cls = typeof el.className === 'string' ? el.className : '';
+        const r = el.getBoundingClientRect();
+        const isAssistant =
+          cls.includes('hatch-agent-bubble-bg') || Boolean(el.querySelector('[class*="hatch-agent-bubble-bg"]'));
+        const role = isAssistant ? 'assistant' : (isRightAligned(r) ? 'user' : 'assistant');
+        return { role, text: (el.innerText || '').trim() };
+      });
+      return items.slice(-MAX_MSGS);
+    }
+
+    // Tier 2A: Standard author role attributes or Gemini custom tags
+    const roleNodes = Array.from(document.querySelectorAll('[data-message-author-role]')).filter((el) => {
+      const role = el.getAttribute('data-message-author-role');
+      return (role === 'user' || role === 'assistant' || role === 'model') && isVisible(el) && (el.innerText || '').trim().length > 0;
+    });
+    if (roleNodes.length > 0) {
+      return roleNodes
+        .map((el) => ({
+          role: el.getAttribute('data-message-author-role') === 'user' ? 'user' : 'assistant',
+          text: (el.innerText || '').trim(),
+        }))
+        .slice(-MAX_MSGS);
+    }
+
+    const geminiNodes = Array.from(document.querySelectorAll('user-query, message-content')).filter(
+      (el) => isVisible(el) && (el.innerText || '').trim().length > 0
+    );
+    if (geminiNodes.length > 0) {
+      return geminiNodes
+        .map((el) => ({
+          role: el.tagName === 'USER-QUERY' ? 'user' : 'assistant',
+          text: (el.innerText || '').trim(),
+        }))
+        .slice(-MAX_MSGS);
+    }
+
+    // Tier 2B: Column alignment heuristic
+    const hasVisibleBg = (el) => {
+      const bg = window.getComputedStyle(el).backgroundColor;
+      return Boolean(bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent');
+    };
+    const found = [];
+    for (const el of document.querySelectorAll('div, article, section')) {
+      if (!isVisible(el) || el.querySelector('textarea, input')) continue;
+      if (!hasVisibleBg(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < 40 || r.bottom >= composerTop) continue;
+      if (r.width < 24 || r.width > colWidth * 0.94 || r.height < 20 || r.height > window.innerHeight * 0.78) continue;
+      const text = (el.innerText || '').trim();
+      if (isFilteredText(text) || text.length > 3500) continue;
+      const right = isRightAligned(r);
+      found.push({ el, top: r.top, role: right ? 'user' : 'assistant', text });
+    }
+    const cleanFound = found
+      .filter((item) => !found.some((o) => o.el !== item.el && item.el.contains(o.el)))
+      .sort((a, b) => a.top - b.top)
+      .map(({ role, text }) => ({ role, text }));
+    return cleanFound.slice(-MAX_MSGS);
+  })()`;
+}
 
 const IS_EMPTY_NEW_SIDE_CHAT_SCRIPT = `(() => {
   const isVisible = (el) => {
@@ -379,20 +646,79 @@ export async function injectTheaterMessage(
   text: string,
   autoSend: boolean
 ): Promise<boolean> {
+  return injectMessageUniversal(wc, text, autoSend, true);
+}
+
+export async function waitForComposerReady(
+  wc: WebContents,
+  timeoutMs = 12_000
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (wc.isDestroyed()) return false;
+    if (!wc.isLoading()) {
+      try {
+        const ready = Boolean(await wc.executeJavaScript(HAS_COMPOSER_SCRIPT, true));
+        if (ready) return true;
+      } catch {
+        // Retry until timeout
+      }
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
+export async function injectMessageUniversal(
+  wc: WebContents,
+  text: string,
+  autoSend: boolean,
+  isVisible: boolean
+): Promise<boolean> {
   if (wc.isDestroyed() || !text.trim()) return false;
   try {
-    const focused = (await wc.executeJavaScript(FOCUS_COMPOSER_SCRIPT, true)) as boolean;
-    if (!focused) return false;
-    wc.focus();
-    await wc.insertText(text);
-    if (autoSend) {
-      await new Promise((r) => setTimeout(r, 120));
-      if (!wc.isDestroyed()) {
+    let inserted = false;
+
+    if (isVisible) {
+      const focused = Boolean(await wc.executeJavaScript(FOCUS_COMPOSER_SCRIPT, true));
+      if (focused && !wc.isDestroyed()) {
+        wc.focus();
+        await wc.insertText(text);
+        inserted = Boolean(await wc.executeJavaScript(COMPOSER_NON_EMPTY_SCRIPT, true));
+      }
+    }
+
+    if (!inserted && !wc.isDestroyed()) {
+      inserted = Boolean(await wc.executeJavaScript(buildDomSetComposerScript(text), true));
+    }
+    if (!inserted) return false;
+
+    if (autoSend && !wc.isDestroyed()) {
+      if (isVisible) {
         wc.sendInputEvent({ type: 'keyDown', keyCode: 'Return' });
         wc.sendInputEvent({ type: 'keyUp', keyCode: 'Return' });
         await new Promise((r) => setTimeout(r, 180));
         if (!wc.isDestroyed()) {
+          const stillHasText = Boolean(
+            await wc.executeJavaScript(COMPOSER_NON_EMPTY_SCRIPT, true)
+          );
+          if (stillHasText && !wc.isDestroyed()) {
+            await wc.executeJavaScript(FALLBACK_CLICK_SEND_SCRIPT, true);
+          }
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 120));
+        if (!wc.isDestroyed()) {
           await wc.executeJavaScript(FALLBACK_CLICK_SEND_SCRIPT, true);
+          await new Promise((r) => setTimeout(r, 140));
+          if (!wc.isDestroyed()) {
+            const stillHasText = Boolean(
+              await wc.executeJavaScript(COMPOSER_NON_EMPTY_SCRIPT, true)
+            );
+            if (stillHasText && !wc.isDestroyed()) {
+              await wc.executeJavaScript(DISPATCH_ENTER_SCRIPT, true);
+            }
+          }
         }
       }
     }
@@ -400,6 +726,59 @@ export async function injectTheaterMessage(
   } catch {
     return false;
   }
+}
+
+export async function extractRecentConversation(
+  wc: WebContents,
+  maxMessages = 6,
+  maxChars = 2400
+): Promise<HandoffContextResult> {
+  if (wc.isDestroyed()) return { messages: [], formatted: '' };
+  let messages: ConversationMessage[] = [];
+  try {
+    const raw = (await wc.executeJavaScript(
+      buildExtractConversationScript(maxMessages),
+      true
+    )) as Array<{ role?: string; text?: string }> | null;
+    if (Array.isArray(raw)) {
+      messages = raw
+        .filter((m) => typeof m?.text === 'string' && m.text.trim().length > 0)
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          text: String(m.text).trim(),
+        }));
+    }
+  } catch {
+    messages = [];
+  }
+
+  if (messages.length === 0) {
+    const fallbackReply = await extractLastAssistantReply(wc, maxChars);
+    if (fallbackReply) {
+      messages = [{ role: 'assistant', text: fallbackReply }];
+    }
+  }
+
+  // Keep the newest messages within maxChars
+  const selected: ConversationMessage[] = [];
+  let totalLen = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const item = messages[i];
+    const lineLen = item.text.length + 14;
+    if (selected.length > 0 && totalLen + lineLen > maxChars) break;
+    const clippedText =
+      item.text.length > maxChars
+        ? `${item.text.slice(0, maxChars - 1)}…`
+        : item.text;
+    selected.unshift({ role: item.role, text: clippedText });
+    totalLen += clippedText.length + 14;
+  }
+
+  const formatted = selected
+    .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`)
+    .join('\n\n');
+
+  return { messages: selected, formatted };
 }
 
 export async function clickNewSideChat(wc: WebContents): Promise<boolean> {
