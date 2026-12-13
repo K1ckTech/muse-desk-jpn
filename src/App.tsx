@@ -1,21 +1,34 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccountModal } from './components/AccountModal';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BroadcastBar } from './components/BroadcastBar';
 import { CommandPalette } from './components/CommandPalette';
-import { ContextCardsModal } from './components/ContextCardsModal';
 import { DownloadBar } from './components/DownloadBar';
 import { FindBar } from './components/FindBar';
-import { HandoffModal } from './components/HandoffModal';
 import { LockScreen } from './components/LockScreen';
-import { SettingsModal } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
 import { SplitBar } from './components/SplitBar';
 import { StagePlaceholder } from './components/StagePlaceholder';
 import { TabStrip } from './components/TabStrip';
-import { TasksModal } from './components/TasksModal';
-import { ExtensionsModal } from './components/ExtensionsModal';
 import { TheaterBar } from './components/TheaterBar';
 import { TitleBar } from './components/TitleBar';
+
+const AccountModal = lazy(() =>
+  import('./components/AccountModal').then((m) => ({ default: m.AccountModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const TasksModal = lazy(() =>
+  import('./components/TasksModal').then((m) => ({ default: m.TasksModal }))
+);
+const ExtensionsModal = lazy(() =>
+  import('./components/ExtensionsModal').then((m) => ({ default: m.ExtensionsModal }))
+);
+const ContextCardsModal = lazy(() =>
+  import('./components/ContextCardsModal').then((m) => ({ default: m.ContextCardsModal }))
+);
+const HandoffModal = lazy(() =>
+  import('./components/HandoffModal').then((m) => ({ default: m.HandoffModal }))
+);
 import { ACCENT_PALETTES } from './constants';
 import { I18nProvider } from './i18n';
 import type {
@@ -52,7 +65,7 @@ export const App: React.FC = () => {
   const [backdropImage, setBackdropImage] = useState<string | null>(null);
   const [updateState, setUpdateState] = useState<UpdateState>({
     status: 'idle',
-    currentVersion: '1.6.5',
+    currentVersion: '1.6.6',
     canAutoInstall: false,
   });
 
@@ -98,13 +111,51 @@ export const App: React.FC = () => {
 
   const openModalWithBackdrop = useCallback(async (opener: () => void) => {
     try {
-      const img = await window.museDesk.captureStageSnapshot();
+      const img = await Promise.race([
+        window.museDesk.captureStageSnapshot(),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 90)),
+      ]);
       if (img) setBackdropImage(img);
     } catch {
       // Proceed cleanly without backdrop if capture fails
     }
     opener();
   }, []);
+
+  // Unified Escape key dismissal for any open modal overlay
+  useEffect(() => {
+    if (!anyOverlayOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (commandPaletteOpen) return;
+      e.preventDefault();
+      if (accountModalOpen) {
+        setAccountModalOpen(false);
+        setEditingAccount(null);
+      } else if (settingsModalOpen) {
+        setSettingsModalOpen(false);
+      } else if (tasksModalOpen) {
+        setTasksModalOpen(false);
+      } else if (extensionsModalOpen) {
+        setExtensionsModalOpen(false);
+      } else if (contextCardsModalOpen) {
+        setContextCardsModalOpen(false);
+      } else if (handoffModalOpen) {
+        setHandoffModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [
+    anyOverlayOpen,
+    commandPaletteOpen,
+    accountModalOpen,
+    settingsModalOpen,
+    tasksModalOpen,
+    extensionsModalOpen,
+    contextCardsModalOpen,
+    handoffModalOpen,
+  ]);
 
   const handleAccelerator = useCallback((cmd: AcceleratorCommand) => {
     const snap = snapshotRef.current;
@@ -318,7 +369,21 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleAccelerator]);
 
-  // Sync Stage bounds precisely with Electron WebContentsView
+  const focusedAccount = useMemo(() => {
+    if (!snapshot) return null;
+    const focusedId = snapshot.split.enabled
+      ? snapshot.split.focusedPane === 'secondary' && snapshot.split.secondaryId
+        ? snapshot.split.secondaryId
+        : snapshot.split.primaryId
+      : snapshot.activeAccountId;
+    return snapshot.accounts.find((a) => a.id === focusedId) ?? null;
+  }, [snapshot]);
+
+  const focusedRuntime =
+    focusedAccount && snapshot ? snapshot.runtime[focusedAccount.id] ?? null : null;
+  const focusedHasSubTabs = Boolean(focusedRuntime && focusedRuntime.tabs.length > 1);
+
+  // Sync Stage bounds precisely with Electron WebContentsView (avoid runtime dependency churn)
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -354,21 +419,8 @@ export const App: React.FC = () => {
     snapshot?.isMiniMode,
     theaterOpen,
     broadcastOpen,
-    snapshot?.runtime,
+    focusedHasSubTabs,
   ]);
-
-  const focusedAccount = useMemo(() => {
-    if (!snapshot) return null;
-    const focusedId = snapshot.split.enabled
-      ? snapshot.split.focusedPane === 'secondary' && snapshot.split.secondaryId
-        ? snapshot.split.secondaryId
-        : snapshot.split.primaryId
-      : snapshot.activeAccountId;
-    return snapshot.accounts.find((a) => a.id === focusedId) ?? null;
-  }, [snapshot]);
-
-  const focusedRuntime =
-    focusedAccount && snapshot ? snapshot.runtime[focusedAccount.id] ?? null : null;
 
   const totalMemoryMB = useMemo(() => {
     if (!snapshot) return 0;
@@ -661,7 +713,9 @@ export const App: React.FC = () => {
               void openModalWithBackdrop(() => setAccountModalOpen(true));
             }}
             onRetry={(accountId) => window.museDesk.reload(accountId, false)}
-            onUpdateSplitRatio={(ratio) => void window.museDesk.setSplitRatio(ratio)}
+            onUpdateSplitRatio={(ratio, commit = true) =>
+              void window.museDesk.setSplitRatio(ratio, commit)
+            }
           />
 
           <DownloadBar
@@ -676,34 +730,82 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      <AccountModal
-        open={accountModalOpen}
-        editingAccount={editingAccount}
-        defaultUrl={snapshot.settings.defaultUrl}
-        nextIndex={snapshot.accounts.length + 1}
-        onClose={() => {
-          setAccountModalOpen(false);
-          setEditingAccount(null);
-        }}
-        onSave={handleSaveAccount}
-      />
+      <Suspense fallback={null}>
+        {accountModalOpen && (
+          <AccountModal
+            open={accountModalOpen}
+            editingAccount={editingAccount}
+            defaultUrl={snapshot.settings.defaultUrl}
+            nextIndex={snapshot.accounts.length + 1}
+            onClose={() => {
+              setAccountModalOpen(false);
+              setEditingAccount(null);
+            }}
+            onSave={handleSaveAccount}
+          />
+        )}
 
-      <SettingsModal
-        open={settingsModalOpen}
-        settings={snapshot.settings}
-        webdavStatus={snapshot.webdavStatus}
-        appVersion={snapshot.appVersion}
-        totalMemoryMB={totalMemoryMB}
-        updateState={updateState}
-        onClose={() => setSettingsModalOpen(false)}
-        onUpdateSettings={handleUpdateSettings}
-        onHibernateInactive={() => window.museDesk.hibernateInactive()}
-        onCheckUpdates={async () => {
-          await window.museDesk.checkForUpdates();
-        }}
-        onDownloadUpdate={() => window.museDesk.downloadUpdate()}
-        onInstallUpdate={() => window.museDesk.installUpdate()}
-      />
+        {settingsModalOpen && (
+          <SettingsModal
+            open={settingsModalOpen}
+            settings={snapshot.settings}
+            webdavStatus={snapshot.webdavStatus}
+            appVersion={snapshot.appVersion}
+            totalMemoryMB={totalMemoryMB}
+            updateState={updateState}
+            onClose={() => setSettingsModalOpen(false)}
+            onUpdateSettings={handleUpdateSettings}
+            onHibernateInactive={() => window.museDesk.hibernateInactive()}
+            onCheckUpdates={async () => {
+              await window.museDesk.checkForUpdates();
+            }}
+            onDownloadUpdate={() => window.museDesk.downloadUpdate()}
+            onInstallUpdate={() => window.museDesk.installUpdate()}
+          />
+        )}
+
+        {tasksModalOpen && (
+          <TasksModal
+            open={tasksModalOpen}
+            accounts={snapshot.accounts}
+            onClose={() => setTasksModalOpen(false)}
+            onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
+          />
+        )}
+
+        {extensionsModalOpen && (
+          <ExtensionsModal
+            open={extensionsModalOpen}
+            accounts={snapshot.accounts}
+            activeAccountId={snapshot.activeAccountId}
+            extensions={snapshot.extensions ?? []}
+            onClose={() => setExtensionsModalOpen(false)}
+            onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
+          />
+        )}
+
+        {handoffModalOpen && (
+          <HandoffModal
+            open={handoffModalOpen}
+            accounts={snapshot.accounts}
+            sourceAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
+            initialTargetAccountId={handoffTargetId}
+            onClose={() => setHandoffModalOpen(false)}
+            onExecuteHandoff={handleExecuteHandoff}
+          />
+        )}
+
+        {contextCardsModalOpen && (
+          <ContextCardsModal
+            open={contextCardsModalOpen}
+            accounts={snapshot.accounts}
+            focusedAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
+            cards={snapshot.contextCards ?? []}
+            onClose={() => setContextCardsModalOpen(false)}
+            onInjectCard={handleInjectContextCard}
+          />
+        )}
+      </Suspense>
 
       <CommandPalette
         open={commandPaletteOpen}
@@ -747,40 +849,6 @@ export const App: React.FC = () => {
           void openModalWithBackdrop(() => setSettingsModalOpen(true));
           void window.museDesk.checkForUpdates();
         }}
-      />
-
-      <TasksModal
-        open={tasksModalOpen}
-        accounts={snapshot.accounts}
-        onClose={() => setTasksModalOpen(false)}
-        onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
-      />
-
-      <ExtensionsModal
-        open={extensionsModalOpen}
-        accounts={snapshot.accounts}
-        activeAccountId={snapshot.activeAccountId}
-        extensions={snapshot.extensions ?? []}
-        onClose={() => setExtensionsModalOpen(false)}
-        onSelectAccount={(id) => void window.museDesk.activateAccount(id)}
-      />
-
-      <HandoffModal
-        open={handoffModalOpen}
-        accounts={snapshot.accounts}
-        sourceAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
-        initialTargetAccountId={handoffTargetId}
-        onClose={() => setHandoffModalOpen(false)}
-        onExecuteHandoff={handleExecuteHandoff}
-      />
-
-      <ContextCardsModal
-        open={contextCardsModalOpen}
-        accounts={snapshot.accounts}
-        focusedAccountId={focusedAccount?.id ?? snapshot.activeAccountId}
-        cards={snapshot.contextCards ?? []}
-        onClose={() => setContextCardsModalOpen(false)}
-        onInjectCard={handleInjectContextCard}
       />
 
       {toastMessage && (

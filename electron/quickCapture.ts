@@ -5,6 +5,7 @@ import {
   clipboard,
   desktopCapturer,
   dialog,
+  nativeTheme,
   screen,
   systemPreferences,
 } from 'electron';
@@ -89,7 +90,11 @@ export class QuickCaptureManager {
   public getQuickAskPayload(): QuickAskPayload {
     const all = this.store.getAll();
     const resolvedTheme: 'light' | 'dark' =
-      all.settings.theme === 'system' ? 'light' : all.settings.theme;
+      all.settings.theme === 'system'
+        ? nativeTheme.shouldUseDarkColors
+          ? 'dark'
+          : 'light'
+        : all.settings.theme;
     const resolvedLanguage = resolveLanguage(all.settings.language, app.getLocale());
     return {
       accounts: all.accounts,
@@ -159,6 +164,9 @@ export class QuickCaptureManager {
     });
 
     this.quickAskWindow = win;
+    if (process.platform === 'darwin') {
+      win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    }
     await this.loadHashView(win, 'quick-ask');
     if (!win.isDestroyed()) {
       this.emitQuickAskUpdated();
@@ -276,6 +284,9 @@ export class QuickCaptureManager {
       });
 
       overlay.setAlwaysOnTop(true, 'screen-saver');
+      if (process.platform === 'darwin') {
+        overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+      }
       overlay.on('closed', () => {
         if (this.snipWindow === overlay) {
           this.snipWindow = null;

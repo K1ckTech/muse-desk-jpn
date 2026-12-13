@@ -130,6 +130,9 @@ function createStarterAccounts(): Account[] {
 export class ConfigStore {
   private filePath: string;
   private data: PersistedConfig;
+  private persistTimer: NodeJS.Timeout | null = null;
+  private writeInFlight = false;
+  private writeQueued = false;
 
   constructor() {
     this.filePath = path.join(app.getPath('userData'), 'musedesk-config.json');
@@ -190,11 +193,51 @@ export class ConfigStore {
       split: { ...DEFAULT_SPLIT, primaryId: starter[0].id, secondaryId: starter[1].id },
       windowBounds: { width: 1320, height: 840 },
     };
-    this.persist(initial);
+    this.flushSync(initial);
     return initial;
   }
 
   private persist(target: PersistedConfig = this.data): void {
+    this.data = target;
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+    }
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = null;
+      void this.flushAsync();
+    }, 350);
+  }
+
+  private async flushAsync(): Promise<void> {
+    if (this.writeInFlight) {
+      this.writeQueued = true;
+      return;
+    }
+    this.writeInFlight = true;
+    try {
+      const payload = JSON.stringify(this.data, null, 2);
+      const dir = path.dirname(this.filePath);
+      await fs.promises.mkdir(dir, { recursive: true });
+      const tmpPath = `${this.filePath}.tmp`;
+      await fs.promises.writeFile(tmpPath, payload, 'utf-8');
+      await fs.promises.rename(tmpPath, this.filePath);
+    } catch (err) {
+      console.error('Failed to persist MuseDesk config:', err);
+    } finally {
+      this.writeInFlight = false;
+      if (this.writeQueued) {
+        this.writeQueued = false;
+        void this.flushAsync();
+      }
+    }
+  }
+
+  public flushSync(target: PersistedConfig = this.data): void {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    this.writeQueued = false;
     try {
       const dir = path.dirname(this.filePath);
       fs.mkdirSync(dir, { recursive: true });
@@ -202,7 +245,7 @@ export class ConfigStore {
       fs.writeFileSync(tmpPath, JSON.stringify(target, null, 2), 'utf-8');
       fs.renameSync(tmpPath, this.filePath);
     } catch (err) {
-      console.error('Failed to persist MuseDesk config:', err);
+      console.error('Failed to flush MuseDesk config synchronously:', err);
     }
   }
 
@@ -302,13 +345,15 @@ export class ConfigStore {
     return this.data.split;
   }
 
-  updateSplit(patch: Partial<SplitState>): SplitState {
+  updateSplit(patch: Partial<SplitState>, skipPersist = false): SplitState {
     const nextRatio =
       typeof patch.ratio === 'number'
         ? Math.min(0.75, Math.max(0.25, patch.ratio))
         : this.data.split.ratio;
     this.data.split = { ...this.data.split, ...patch, ratio: nextRatio };
-    this.persist();
+    if (!skipPersist) {
+      this.persist();
+    }
     return this.data.split;
   }
 
@@ -401,12 +446,11 @@ export class ConfigStore {
   }
 
   getWebDavPublicStatus(): WebDavSettingsPublic {
-    const secrets = this.getWebDavSecrets();
     return {
       url: this.data.settings.webdavUrl || '',
       username: this.data.settings.webdavUsername || '',
-      hasPassword: Boolean(secrets.password),
-      hasPassphrase: Boolean(secrets.passphrase),
+      hasPassword: Boolean(this.data.webdavSecrets?.passwordEnc),
+      hasPassphrase: Boolean(this.data.webdavSecrets?.passphraseEnc),
       lastSyncAt: this.data.settings.webdavLastSyncAt,
     };
   }

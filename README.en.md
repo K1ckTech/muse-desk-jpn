@@ -121,7 +121,7 @@ Push any `v*` tag to trigger `.github/workflows/release.yml`, which typechecks, 
 
 ```bash
 git add .
-git commit -m "chore: release v1.6.5"
-git tag v1.6.5
+git commit -m "chore: release v1.6.6"
+git tag v1.6.6
 git push origin main --tags
 ```

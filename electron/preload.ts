@@ -49,7 +49,8 @@ const api: MuseDeskAPI = {
     ipcRenderer.invoke('split:set-enabled', enabled, secondaryId),
   setFocusedPane: (pane: 'primary' | 'secondary') =>
     ipcRenderer.invoke('split:set-focused-pane', pane),
-  setSplitRatio: (ratio: number) => ipcRenderer.invoke('split:set-ratio', ratio),
+  setSplitRatio: (ratio: number, commit = true) =>
+    ipcRenderer.invoke('split:set-ratio', ratio, commit),
 
   setStageBounds: (bounds: StageBounds) => ipcRenderer.send('stage:set-bounds', bounds),
   setOverlayVisible: (visible: boolean) =>

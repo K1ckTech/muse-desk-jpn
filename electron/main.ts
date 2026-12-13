@@ -41,6 +41,7 @@ import { QuickCaptureManager } from './quickCapture';
 import { ConfigStore } from './store';
 import { UpdateService } from './updater';
 import { ViewManager } from './viewManager';
+import { clampWindowBoundsToDisplays } from './windowBounds';
 import {
   extractPortableSettings,
   mergeSyncBundle,
@@ -281,7 +282,11 @@ function updateTray(): void {
 
 function createWindow(): void {
   store = new ConfigStore();
-  const savedBounds = store.getWindowBounds();
+  const savedBounds = clampWindowBoundsToDisplays(
+    store.getWindowBounds(),
+    screen.getAllDisplays().map((d) => d.workArea),
+    screen.getPrimaryDisplay().workArea
+  );
   const settings = store.getSettings();
   const isDark =
     settings.theme === 'dark' ||
@@ -492,8 +497,8 @@ function registerIpcHandlers(): void {
   ipcMain.handle('split:set-focused-pane', (_e, pane: 'primary' | 'secondary') =>
     viewManager.setFocusedPane(pane)
   );
-  ipcMain.handle('split:set-ratio', (_e, ratio: number) =>
-    viewManager.setSplitRatio(ratio)
+  ipcMain.handle('split:set-ratio', (_e, ratio: number, commit = true) =>
+    viewManager.setSplitRatio(ratio, commit)
   );
 
   ipcMain.on('stage:set-bounds', (_e, bounds: StageBounds) =>
@@ -986,6 +991,7 @@ if (!gotSingleInstanceLock) {
       clearInterval(idleLockTimer);
       idleLockTimer = null;
     }
+    store?.flushSync();
     updateService?.dispose();
     quickCapture?.dispose();
     viewManager?.dispose();

@@ -77,7 +77,7 @@ function extractHost(url: string): string {
   }
 }
 
-export const TitleBar: React.FC<TitleBarProps> = ({
+export const TitleBar: React.FC<TitleBarProps> = React.memo(({
   accounts,
   focusedAccount,
   focusedRuntime,
@@ -646,4 +646,4 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </div>
     </header>
   );
-};
+});

@@ -1,9 +1,14 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import { QuickAskWindow } from './components/QuickAskWindow';
-import { SnipOverlay } from './components/SnipOverlay';
 import './index.css';
+
+const App = lazy(() => import('./App'));
+const QuickAskWindow = lazy(() =>
+  import('./components/QuickAskWindow').then((m) => ({ default: m.QuickAskWindow }))
+);
+const SnipOverlay = lazy(() =>
+  import('./components/SnipOverlay').then((m) => ({ default: m.SnipOverlay }))
+);
 
 const hash = window.location.hash;
 const RootView =
@@ -15,6 +20,8 @@ const RootView =
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RootView />
+    <Suspense fallback={null}>
+      <RootView />
+    </Suspense>
   </StrictMode>
 );

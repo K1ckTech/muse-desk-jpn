@@ -328,7 +328,7 @@ export interface MuseDeskAPI {
 
   setSplitEnabled: (enabled: boolean, secondaryId?: string | null) => Promise<void>;
   setFocusedPane: (pane: 'primary' | 'secondary') => Promise<void>;
-  setSplitRatio: (ratio: number) => Promise<void>;
+  setSplitRatio: (ratio: number, commit?: boolean) => Promise<void>;
 
   setStageBounds: (bounds: StageBounds) => void;
   setOverlayVisible: (visible: boolean) => void;

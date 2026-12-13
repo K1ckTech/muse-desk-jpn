@@ -1,5 +1,32 @@
 # MuseDesk Changelog
 
+## v1.6.6
+### 中文
+- **底层性能与流畅度全面优化**：
+  - 修复前端 `ResizeObserver` 随 `runtime` 频繁重建并反复触发主进程 `setBounds` 的性能消耗；主进程新增视图 bounds / 显隐 / 降频脏检查缓存
+  - 配置写入升级为 `350ms` 防抖异步原子落盘（退出时同步 flush），移除 `getSnapshot()` 中重复调用系统密钥库解密 (`safeStorage`) 的开销
+  - 分屏分割条改用 `requestAnimationFrame` 节流渲染（松手后落盘），快照推送合帧合并并仅在托盘关联字段变更时重建原生托盘菜单
+  - 优化后台静默状态与内存轮询策略：窗口隐藏/最小化时暂停内存采集，空闲后台账号轮询降频至 `12.5s`，已同步完头像与名称的账号资料巡检自动退避
+  - 对浮窗 (`#quick-ask` / `#snip-overlay`) 与低频重型弹窗实施前端懒加载分包 (`React.lazy`)，并加速弹窗背景毛玻璃抓图开启响应
+- **基础桌面体验细节与修复**：
+  - 修复 **Quick Ask** 速问浮窗在「跟随系统 + 系统深色模式」下错显示为浅色主题的问题
+  - 切号及关闭弹窗后自动将键盘焦点还给右侧 AI 页面，支持直接打字与滚轮；所有设置与功能弹窗统一支持按 `Esc` 快捷关闭
+  - 启动时自动校验并修正多显示器坐标越界（拔掉外接屏不再导致主窗口落在屏幕外）；深色模式下为子页面视图匹配深色底色消除唤醒白闪
+  - macOS 上悬浮速问与框选截屏遮罩支持直接覆在全屏应用之上唤醒
+
+### English
+- **Performance & Responsiveness Pass**:
+  - Removed redundant `ResizeObserver` teardown/recreation caused by `runtime` object updates and added native `WebContentsView` bounds/visibility/throttling dirty-checking
+  - Upgraded `ConfigStore` persistence to 350ms debounced async atomic writes (with synchronous flush on quit) and removed repeated OS keychain (`safeStorage`) decryption inside `getSnapshot()`
+  - Throttled split-pane divider dragging with `requestAnimationFrame` (persisting on release), microtask-coalesced snapshot IPC, and skipped redundant system tray menu rebuilds
+  - Paused memory polling when hidden/minimized, backed off idle hidden-tab activity checks to 12.5s, and reduced profile polling frequency once an account has synced
+  - Code-split floating windows (`#quick-ask`, `#snip-overlay`) and heavy modals via `React.lazy`, added `React.memo` on shell bars, and capped backdrop capture delay at 90ms so modals open instantaneously
+- **Core Desktop Polish & Fixes**:
+  - Fixed **Quick Ask** resolving to Light theme when `theme` is set to `system` under OS Dark Mode
+  - Auto-restores keyboard focus to the active webview after switching accounts or closing modals, and added unified `Esc` dismissal across all modals
+  - Clamps restored window coordinates to currently attached displays (prevents off-screen windows after unplugging external monitors) and matches `WebContentsView` background color to the active theme
+  - Allows Quick Ask & Snip overlays to appear cleanly over full-screen Spaces on macOS
+
 ## v1.6.5
 ### 中文
 - 新增 **全局悬浮速问条 (`Alt+Shift+Q`) & 区域截屏直贴 (`Alt+Shift+S`)**：任意界面按下热键随时唤出透明浮窗多选账号提问，或直接全屏框选截图（支持 HiDPI 高分屏准确裁剪），松手后自动附带截图直贴至 Muse / AI 输入框，三个全局快捷键均可在「设置」自定义
