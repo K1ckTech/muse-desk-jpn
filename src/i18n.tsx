@@ -49,7 +49,7 @@ export function pickLocalizedReleaseNotes(
   const enLines: string[] = [];
 
   for (const line of notes.split(/\r?\n/)) {
-    if (/^(?:#{1,6}\s*)?(?:中文|简体中文|中文更新说明|Chinese)\s*[:：]?\s*$/i.test(line)) {
+    if (/^(?:#{1,6}\s*)?(?:日本語|日本語更新内容|Japanese|JA|中文|简体中文|中文更新说明|Chinese)\s*[:：]?\s*$/i.test(line)) {
       section = 'zh';
       continue;
     }

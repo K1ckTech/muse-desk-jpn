@@ -32,28 +32,28 @@ export function getAuditExtensionsPrompt(lang: ResolvedLanguage): string {
   }
 
   return [
-    '请盘点你当前账号环境下已经安装或配置的所有自定义工具、Skill（技能文档）以及自定义 Connector / MCP 服务（不要包含官方自带默认能力，也绝不要输出任何 API Key、Token、Cookie、密码等敏感凭证）。',
-    '请严格仅用一个 ```json 代码块输出 JSON 数组（不要有多余说明），每一项格式如下：',
+    '現在のアカウント環境にインストール・設定済みのカスタムツール、Skill（スキル定義）、およびカスタム Connector / MCP サービスをすべて棚卸ししてください（公式の標準機能は除外し、API Key・Token・Cookie・パスワード等の機密情報は絶対に出力しないでください）。',
+    '余分な説明は省き、必ず 1 つの ```json コードブロックのみで JSON 配列を出力してください。各項目の形式は以下の通りです：',
     '```json',
     '[',
     '  {',
     '    "kind": "skill",',
-    '    "name": "技能名称",',
-    '    "description": "一句话用途说明",',
-    '    "skillContent": "完整的 SKILL.md 或核心指令步骤（若无详细文本可填简要流程）"',
+    '    "name": "スキル名",',
+    '    "description": "用途の簡単な説明",',
+    '    "skillContent": "SKILL.md の全文または主要な手順（詳細がなければ簡潔なフロー）"',
     '  },',
     '  {',
     '    "kind": "mcp",',
-    '    "name": "MCP 或 Connector 名称",',
-    '    "description": "一句话用途说明",',
-    '    "mcpUrl": "远程服务填 https://...，本地 VM 安装的工具留空",',
+    '    "name": "MCP または Connector 名",',
+    '    "description": "用途の簡単な説明",',
+    '    "mcpUrl": "リモートサービスの場合は https://...、ローカル VM ツールは空文字",',
     '    "mcpTransport": "streamable-http | sse | stdio",',
-    '    "mcpCommand": "若为 stdio/本地工具可填安装或启动命令（如 npx / 二进制路径），远程留空",',
+    '    "mcpCommand": "stdio / ローカルツールの場合はインストールまたは起動コマンド（例：npx やバイナリパス）、リモートの場合は空文字",',
     '    "mcpAuth": "oauth"',
     '  }',
     ']',
     '```',
-    '如果当前没有安装任何自定义 Skill 或 MCP，请输出空数组 `[]`。',
+    'カスタム Skill や MCP が 1 つもインストールされていない場合は、空配列 `[]` を出力してください。',
   ].join('\n');
 }
 
@@ -196,10 +196,10 @@ export function buildSyncPrompt(
     }
 
     return [
-      `请帮我在你当前的云端环境中安装并配置同名本地 / stdio MCP 工具：「${ext.name}」`,
-      ext.description ? `功能与版本说明：${ext.description}` : '',
-      ext.mcpCommand ? `安装/启动方式参考：${ext.mcpCommand}` : '',
-      '请你在当前环境中自动检索或安装该工具并完成 MCP 注册，配置完成后告诉我状态。',
+      `現在のクラウド環境で同名のローカル / stdio MCP ツールをインストールして設定してください：「${ext.name}」`,
+      ext.description ? `機能・バージョン説明：${ext.description}` : '',
+      ext.mcpCommand ? `インストール・起動方法の参考：${ext.mcpCommand}` : '',
+      '現在の環境内でこのツールを自動検索またはインストールして MCP 登録を完了させ、設定が終わったらステータスを教えてください。',
     ]
       .filter(Boolean)
       .join('\n');
@@ -219,9 +219,9 @@ export function buildSyncPrompt(
   }
 
   return [
-    `请帮我在你当前的环境中安装并保存以下自定义技能（Skill）：「${ext.name}」`,
-    ext.description ? `用途说明：${ext.description}` : '',
-    '请将下面完整的 SKILL.md 规则保存为持久化 Skill，并在后续对话中按此规范触发执行：',
+    `現在の環境で以下のカスタムスキル（Skill）をインストールして保存してください：「${ext.name}」`,
+    ext.description ? `用途説明：${ext.description}` : '',
+    '以下の SKILL.md ルール全文を永続的な Skill として保存し、今後の会話ではこのルールに従って動作してください：',
     '```markdown',
     ext.skillContent?.trim() || `# ${ext.name}\n\n${ext.description}`,
     '```',
@@ -247,7 +247,7 @@ export function buildBatchSyncPrompt(
   const sections: string[] = [
     isEn
       ? `Please batch-install and configure the following ${total} extensions in your environment (prompt me if any OAuth sign-in or confirmation is needed):`
-      : `请帮我批量在你当前账号环境中安装并配置以下 ${total} 项扩展能力（如需 OAuth 授权或确认安装请提示我）：`,
+      : `現在のアカウント環境に以下の ${total} 件の拡張機能を一括インストール・設定してください（OAuth 認証や確認が必要な場合はお知らせください）：`,
   ];
 
   if (remoteMcps.length > 0) {
@@ -255,7 +255,7 @@ export function buildBatchSyncPrompt(
       '',
       isEn
         ? `### Remote MCP / Custom Connectors (${remoteMcps.length})`
-        : `### 一、远程 MCP / Custom Connectors（共 ${remoteMcps.length} 项）`
+        : `### 1. リモート MCP / Custom Connectors（計 ${remoteMcps.length} 件）`
     );
     remoteMcps.forEach((ext, i) => {
       const transportLabel =
@@ -281,16 +281,16 @@ export function buildBatchSyncPrompt(
       '',
       isEn
         ? `### Local / VM Stdio MCP Tools (${localMcps.length} — install & register in your VM)`
-        : `### 本地 / VM 内置 MCP 工具（共 ${localMcps.length} 项，请在当前环境内安装并配置好）`
+        : `### ローカル / VM 内蔵 MCP ツール（計 ${localMcps.length} 件・現在の環境内にインストールして設定してください）`
     );
     localMcps.forEach((ext, i) => {
       sections.push(
         `${i + 1}. ${isEn ? 'Name' : '名称'}：${ext.name}`,
         ...(ext.description
-          ? [`   ${isEn ? 'Description' : '说明'}：${ext.description}`]
+          ? [`   ${isEn ? 'Description' : '説明'}：${ext.description}`]
           : []),
         ...(ext.mcpCommand
-          ? [`   ${isEn ? 'Command' : '安装/启动方式'}：${ext.mcpCommand}`]
+          ? [`   ${isEn ? 'Command' : 'インストール・起動方法'}：${ext.mcpCommand}`]
           : [])
       );
     });
@@ -301,13 +301,13 @@ export function buildBatchSyncPrompt(
       '',
       isEn
         ? `### Custom Skills (${skills.length} — save as persistent Skills)`
-        : `### 自定义 Skills（共 ${skills.length} 项，请保存为持久化 Skill）`
+        : `### カスタム Skills（計 ${skills.length} 件・永続的な Skill として保存してください）`
     );
     skills.forEach((ext, i) => {
       sections.push(
-        `${i + 1}. ${isEn ? 'Skill' : 'Skill 名称'}：${ext.name}`,
+        `${i + 1}. ${isEn ? 'Skill' : 'Skill 名'}：${ext.name}`,
         ...(ext.description
-          ? [`   ${isEn ? 'Purpose' : '用途说明'}：${ext.description}`]
+          ? [`   ${isEn ? 'Purpose' : '用途説明'}：${ext.description}`]
           : []),
         '```markdown',
         ext.skillContent?.trim() || `# ${ext.name}\n\n${ext.description}`,

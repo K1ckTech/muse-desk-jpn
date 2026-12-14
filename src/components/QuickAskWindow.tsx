@@ -73,7 +73,7 @@ const QuickAskInner: React.FC<{
       if (res.ok) {
         setText('');
       } else {
-        setErrorMsg(res.error || tr('发送失败', 'Failed to send'));
+        setErrorMsg(res.error || tr('送信に失敗しました', 'Failed to send'));
       }
     } finally {
       setSending(false);
@@ -121,11 +121,11 @@ const QuickAskInner: React.FC<{
             <button
               type="button"
               onClick={() => void window.museDesk.startRegionScreenshot()}
-              title={tr('框选屏幕截图并贴入', 'Capture screen region')}
+              title={tr('画面領域をキャプチャして添付', 'Capture screen region')}
               className="wf-press h-6.5 px-2 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[11px] text-[var(--wf-ink)] inline-flex items-center gap-1"
             >
               <Camera className="w-3 h-3 text-[var(--wf-accent)]" />
-              {tr('截图', 'Snip')}
+              {tr('スクショ', 'Snip')}
             </button>
             <button
               type="button"
@@ -147,12 +147,12 @@ const QuickAskInner: React.FC<{
                 className="h-11 w-auto max-w-[140px] rounded-lg object-cover border border-[var(--wf-hairline)]"
               />
               <div className="flex-1 min-w-0 text-[11px] text-[var(--wf-secondary)]">
-                {tr('已附带屏幕截图（将自动粘贴到输入框）', 'Screenshot attached (auto-pastes into composer)')}
+                {tr('スクリーンショット添付済み（入力欄へ自動貼り付け）', 'Screenshot attached (auto-pastes into composer)')}
               </div>
               <button
                 type="button"
                 onClick={() => void window.museDesk.clearQuickAskScreenshot()}
-                title={tr('移除截图', 'Remove screenshot')}
+                title={tr('スクリーンショットを削除', 'Remove screenshot')}
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--wf-tertiary)] hover:text-[var(--wf-flag)] hover:bg-[var(--wf-page)] shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
@@ -172,7 +172,7 @@ const QuickAskInner: React.FC<{
               }
             }}
             placeholder={tr(
-              '输入想问的问题… Enter 直接发送，Shift+Enter 换行，Esc 关闭',
+              '質問を入力… Enter で送信、Shift+Enter で改行、Esc で閉じる',
               'Ask anything… Enter to send, Shift+Enter for newline, Esc to close'
             )}
             className="flex-1 min-h-[72px] w-full p-2.5 rounded-xl bg-[var(--wf-well)]/80 text-[13px] text-[var(--wf-ink)] placeholder:text-[var(--wf-tertiary)] outline-none select-text resize-none leading-relaxed"
@@ -199,7 +199,7 @@ const QuickAskInner: React.FC<{
                   }}
                   className="h-7 pl-6.5 pr-2 rounded-full bg-[var(--wf-well)] text-[11px] text-[var(--wf-ink)] outline-none max-w-[130px]"
                 >
-                  <option value="">{tr('插入记忆卡…', 'Insert Card…')}</option>
+                  <option value="">{tr('カードを挿入…', 'Insert Card…')}</option>
                   {payload.contextCards.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}
@@ -218,7 +218,7 @@ const QuickAskInner: React.FC<{
                 className="w-3.5 h-3.5 accent-[var(--wf-accent)]"
               />
               <ExternalLink className="w-3 h-3" />
-              {tr('送完切回主窗', 'Focus App')}
+              {tr('送信後に本体を表示', 'Focus App')}
             </label>
           </div>
 
@@ -230,7 +230,7 @@ const QuickAskInner: React.FC<{
               className="wf-press h-7.5 px-3 rounded-full text-[11.5px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)] inline-flex items-center gap-1 disabled:opacity-40"
             >
               <TextCursorInput className="w-3 h-3 text-[var(--wf-accent)]" />
-              {tr('仅填入', 'Pre-fill')}
+              {tr('入力欄のみ', 'Pre-fill')}
             </button>
             <button
               type="button"
@@ -243,7 +243,7 @@ const QuickAskInner: React.FC<{
               ) : (
                 <Send className="w-3 h-3" />
               )}
-              {tr('发送', 'Send')}
+              {tr('送信', 'Send')}
             </button>
           </div>
         </div>

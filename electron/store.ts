@@ -584,7 +584,7 @@ export class ConfigStore {
         contextCards?: ContextCard[];
       };
       if (!Array.isArray(parsed.accounts)) {
-        return { ok: false, error: '配置文件中缺少 accounts 数组' };
+        return { ok: false, error: '設定ファイルに accounts 配列がありません' };
       }
       const imported: Account[] = parsed.accounts.map((item, idx) => ({
         id: typeof item.id === 'string' && item.id ? item.id : crypto.randomUUID(),
@@ -643,7 +643,7 @@ export class ConfigStore {
     } catch (err) {
       return {
         ok: false,
-        error: err instanceof Error ? err.message : 'JSON 解析失败',
+        error: err instanceof Error ? err.message : 'JSON の解析に失敗しました',
       };
     }
   }

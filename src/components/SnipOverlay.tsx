@@ -107,7 +107,7 @@ export const SnipOverlay: React.FC = () => {
       <div className="fixed top-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-[#1C1B18]/85 text-[#FAF7F0] text-[12px] pointer-events-none shadow-lg">
         {isEn
           ? 'Drag to capture region & send to MuseDesk (Esc or Right-click to cancel)'
-          : '拖动鼠标框选截图区域，松开后直接贴入 MuseDesk（Esc / 右键取消）'}
+          : 'ドラッグしてキャプチャ領域を選択し、離すと MuseDesk へ直接貼り付けます（Esc / 右クリックでキャンセル）'}
       </div>
     </div>
   );

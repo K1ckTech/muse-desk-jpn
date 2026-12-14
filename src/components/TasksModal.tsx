@@ -49,13 +49,13 @@ export const TasksModal: React.FC<TasksModalProps> = ({
                   </>
                 ) : (
                   <>
-                    预定任务<em className="italic text-[var(--wf-accent)]">日程看板</em>
+                    スケジュールタスク<em className="italic text-[var(--wf-accent)]">ボード</em>
                   </>
                 )}
               </h2>
               <p className="text-[11.5px] text-[var(--wf-secondary)]">
                 {tr(
-                  `汇总所有 Muse 账号的预定任务（共 ${totalCount} 项），点击直达对应账号`,
+                  `すべての Muse アカウントのスケジュールタスクを集約（合計 ${totalCount} 件）。クリックで該当アカウントへ移動`,
                   `Aggregated scheduled tasks across all Muse accounts (${totalCount} total); click to jump`
                 )}
               </p>
@@ -75,11 +75,11 @@ export const TasksModal: React.FC<TasksModalProps> = ({
             <div className="py-10 text-center space-y-2">
               <CalendarClock className="w-8 h-8 mx-auto text-[var(--wf-tertiary)] opacity-60" />
               <p className="font-editorial text-[16px] text-[var(--wf-ink)]">
-                {tr('暂未采集到预定任务', 'No scheduled tasks captured yet')}
+                {tr('スケジュールタスクはまだ取得されていません', 'No scheduled tasks captured yet')}
               </p>
               <p className="text-[12px] text-[var(--wf-secondary)] max-w-xs mx-auto leading-relaxed">
                 {tr(
-                  '在 Muse 页面中打开右侧个人资料面板显示「预定任务」后，会自动同步汇总到这里。',
+                  'Muse ページの右側プロフィールパネルで「スケジュールタスク」を開くと、自動的にここへ同期されます。',
                   'Open the profile drawer showing "Scheduled Tasks" on any Muse page to sync them here automatically.'
                 )}
               </p>
@@ -106,7 +106,7 @@ export const TasksModal: React.FC<TasksModalProps> = ({
                     </span>
                   </div>
                   <span className="text-[11px] tabular-nums text-[var(--wf-tertiary)]">
-                    {tr(`${acct.scheduledTasks?.length ?? 0} 项`, `${acct.scheduledTasks?.length ?? 0}`)}
+                    {tr(`${acct.scheduledTasks?.length ?? 0} 件`, `${acct.scheduledTasks?.length ?? 0}`)}
                   </span>
                 </div>
 

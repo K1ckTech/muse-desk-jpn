@@ -474,7 +474,7 @@ export const App: React.FC = () => {
       !navigator.language.toLowerCase().startsWith('zh');
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[var(--wf-canvas)] text-[var(--wf-secondary)] text-[13px]">
-        {isEnBoot ? 'Starting MuseDesk…' : '正在准备 MuseDesk…'}
+        {isEnBoot ? 'Starting MuseDesk…' : 'MuseDesk を起動しています…'}
       </div>
     );
   }
@@ -517,14 +517,14 @@ export const App: React.FC = () => {
         req.autoSend
           ? isEn
             ? `Context handed off & sent to "${targetName}"`
-            : `已接力发送至「${targetName}」`
+            : `引き継ぎ送信しました：「${targetName}」`
           : isEn
             ? `Context pre-filled into "${targetName}"`
-            : `已切到「${targetName}」并填入接力上下文`
+            : `「${targetName}」に切り替え、引き継ぎコンテキストを入力しました`
       );
     } else {
       showToast(
-        res.error || (isEn ? 'Handoff failed' : '接力失败'),
+        res.error || (isEn ? 'Handoff failed' : '引き継ぎに失敗しました'),
         true
       );
     }
@@ -543,13 +543,13 @@ export const App: React.FC = () => {
         autoSend
           ? isEn
             ? `Context card sent to "${targetName}"`
-            : `已将记忆卡发送至「${targetName}」`
+            : `コンテキストカードを送信しました：「${targetName}」`
           : isEn
             ? `Context card pre-filled into "${targetName}"`
-            : `已将记忆卡填入「${targetName}」输入框`
+            : `コンテキストカードを「${targetName}」の入力欄に挿入しました`
       );
     } else {
-      showToast(res.error || (isEn ? 'Injection failed' : '注入失败'), true);
+      showToast(res.error || (isEn ? 'Injection failed' : '挿入に失敗しました'), true);
     }
   };
 

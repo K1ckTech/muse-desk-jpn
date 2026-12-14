@@ -168,10 +168,10 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                 </div>
               </div>
               <span
-                title={tr('当前内存中活跃的账号数', 'Active accounts in memory')}
+                title={tr('メモリ上でアクティブなアカウント数', 'Active accounts in memory')}
                 className="text-[10.5px] font-medium tabular-nums px-2 py-0.5 rounded-full bg-[var(--wf-chip)] text-[var(--wf-secondary)]"
               >
-                {activeCount}/{accounts.length} {tr('在线', 'Live')}
+                {activeCount}/{accounts.length} {tr('稼働中', 'Live')}
               </span>
             </>
           )}
@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                   : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]'
               }`}
             >
-              {tr('全部', 'All')}
+              {tr('すべて', 'All')}
             </button>
             {groupNames.map((g) => (
               <button
@@ -215,7 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                     : 'text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]'
                 }`}
               >
-                {tr('未分组', 'Other')}
+                {tr('未分類', 'Other')}
               </button>
             )}
             {effectiveFilter !== '__ALL__' && (
@@ -226,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                     effectiveFilter === '__UNGROUPED__' ? '' : effectiveFilter
                   )
                 }
-                title={tr('休眠本组后台账号', 'Hibernate inactive accounts in this group')}
+                title={tr('このグループのバックグラウンドアカウントを休止', 'Hibernate inactive accounts in this group')}
                 className="ml-auto h-6 w-6 rounded-full flex items-center justify-center text-[var(--wf-tertiary)] hover:text-[var(--wf-accent)] hover:bg-[var(--wf-well)] shrink-0"
               >
                 <MoonStar className="w-3 h-3" />
@@ -284,7 +284,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                 title={
                   collapsed
                     ? `${acct.name}${index < 9 ? ` (Ctrl+${index + 1})` : ''}`
-                    : `${acct.name} · ${tr('右键更多操作', 'Right-click for options')}`
+                    : `${acct.name} · ${tr('右クリックで詳細メニュー', 'Right-click for options')}`
                 }
                 className={`group relative flex items-center cursor-pointer transition-all duration-150 ${
                   collapsed ? 'justify-center py-2 px-1' : 'gap-3 px-3 py-3'
@@ -340,7 +340,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                   />
                   {rt?.hasUnread && !rt?.isGenerating && (
                     <span
-                      title={tr('有新回复', 'New reply')}
+                      title={tr('新着返信あり', 'New reply')}
                       className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--wf-flag)] ring-2 ring-[var(--wf-canvas)]"
                     />
                   )}
@@ -363,23 +363,23 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                     <div className="flex items-center gap-1.5 text-[11px] mt-0.5 truncate">
                       {isPrimary && split.enabled && (
                         <span className="px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-[var(--wf-accent-soft)] text-[var(--wf-accent)] shrink-0">
-                          {tr('左屏', 'Left')}
+                          {tr('左', 'Left')}
                         </span>
                       )}
                       {isSecondary && split.enabled && (
                         <span className="px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-[#C8641E]/15 text-[#C8641E] shrink-0">
-                          {tr('右屏', 'Right')}
+                          {tr('右', 'Right')}
                         </span>
                       )}
                       {rt?.authExpired && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9.5px] font-medium bg-[var(--wf-flag)]/12 text-[var(--wf-flag)] shrink-0">
                           <AlertTriangle className="w-2.5 h-2.5" />
-                          {tr('需重登', 'Re-login')}
+                          {tr('要再ログイン', 'Re-login')}
                         </span>
                       )}
                       {rt?.isGenerating ? (
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9.5px] font-medium bg-[#C8641E]/15 text-[#C8641E] shrink-0">
-                          {tr('回复中…', 'Replying…')}
+                          {tr('返信中…', 'Replying…')}
                         </span>
                       ) : acct.cooldownUntil && acct.cooldownUntil > now ? (
                         <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#C8641E] tabular-nums shrink-0">
@@ -392,7 +392,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                         </span>
                       ) : (
                         <span className="text-[10.5px] text-[var(--wf-tertiary)] shrink-0">
-                          {tr('待机', 'Idle')}
+                          {tr('休止中', 'Idle')}
                         </span>
                       )}
                     </div>
@@ -410,7 +410,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                               e.stopPropagation();
                               onOpenInSplit(acct.id);
                             }}
-                            title={tr('在右侧分屏打开', 'Open in Right Split')}
+                            title={tr('右分割で開く', 'Open in Right Split')}
                             className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--wf-tertiary)] hover:text-[var(--wf-accent)] hover:bg-[var(--wf-well)]"
                           >
                             <Columns2 className="w-3 h-3" />
@@ -422,7 +422,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                             e.stopPropagation();
                             window.museDesk.showAccountContextMenu(acct.id);
                           }}
-                          title={tr('更多操作', 'More Options')}
+                          title={tr('その他の操作', 'More Options')}
                           className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--wf-tertiary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-well)]"
                         >
                           <MoreHorizontal className="w-3.5 h-3.5" />
@@ -443,15 +443,15 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
           <button
             type="button"
             onClick={onHibernateInactive}
-            title={tr('休眠所有非当前显示的后台账号', 'Hibernate all hidden background accounts')}
+            title={tr('現在表示されていないバックグラウンドアカウントをすべて休止', 'Hibernate all hidden background accounts')}
             className="wf-press h-8 px-3 rounded-full bg-[var(--wf-well)]/85 hover:bg-[var(--wf-well)] border border-[var(--wf-hairline)] flex items-center justify-between text-[11.5px] font-medium text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]"
           >
             <span className="inline-flex items-center gap-1.5">
               <MoonStar className="w-3.5 h-3.5 text-[var(--wf-accent)] shrink-0" />
-              <span>{tr('休眠后台账号', 'Hibernate Idle')}</span>
+              <span>{tr('バックグラウンドを休止', 'Hibernate Idle')}</span>
             </span>
             <span className="tabular-nums text-[10.5px] text-[var(--wf-tertiary)]">
-              {totalMemoryMB > 0 ? `${totalMemoryMB} MB` : tr('省电模式', 'Eco')}
+              {totalMemoryMB > 0 ? `${totalMemoryMB} MB` : tr('省電力', 'Eco')}
             </span>
           </button>
         )}
@@ -459,13 +459,13 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
         <button
           type="button"
           onClick={onAddAccount}
-          title={tr('添加 Muse 账号 (Ctrl+N)', 'Add Account')}
+          title={tr('Muse アカウントを追加 (Ctrl+N)', 'Add Account')}
           className={`wf-press h-9.5 rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] shadow-xs ${
             collapsed ? 'w-full px-0' : 'px-4'
           }`}
         >
           <Plus className="w-4 h-4" />
-          {!collapsed && <span>{tr('添加新 Muse', 'Add Account')}</span>}
+          {!collapsed && <span>{tr('新規 Muse 追加', 'Add Account')}</span>}
         </button>
 
         {/* Warm Folio Floating Segmented Capsule Dock */}
@@ -482,7 +482,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                   theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
                 )
               }
-              title={tr('切换主题', 'Switch Theme')}
+              title={tr('テーマを切り替え', 'Switch Theme')}
               className="wf-press w-full h-8 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] bg-[var(--wf-well)]"
             >
               {theme === 'light' ? (
@@ -497,9 +497,9 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             <div className="flex-1 p-0.5 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] grid grid-cols-3 gap-0.5">
               {(
                 [
-                  { id: 'light', icon: Sun, title: tr('浅色纸感', 'Light'), short: tr('浅', 'Lt') },
-                  { id: 'dark', icon: Moon, title: tr('深色浓缩', 'Dark'), short: tr('深', 'Dk') },
-                  { id: 'system', icon: SunMoon, title: tr('跟随系统', 'System'), short: tr('系', 'Sys') },
+                  { id: 'light', icon: Sun, title: tr('ライト', 'Light'), short: tr('明', 'Lt') },
+                  { id: 'dark', icon: Moon, title: tr('ダーク', 'Dark'), short: tr('暗', 'Dk') },
+                  { id: 'system', icon: SunMoon, title: tr('システム', 'System'), short: tr('自', 'Sys') },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -529,8 +529,8 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={onOpenSettings}
             title={
               hasUpdateAvailable
-                ? tr('发现新版本，点击前往设置更新 (Ctrl+,)', 'Update available — open Settings')
-                : tr('应用设置 (Ctrl+,)', 'Preferences')
+                ? tr('新しいバージョンがあります。クリックして設定から更新 (Ctrl+,)', 'Update available — open Settings')
+                : tr('アプリ設定 (Ctrl+,)', 'Preferences')
             }
             className={`wf-press relative h-8 rounded-full flex items-center justify-center bg-[var(--wf-well)] border border-[var(--wf-hairline)] text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] ${
               collapsed ? 'w-full' : 'w-9 shrink-0'

@@ -7,7 +7,7 @@ export function resolveLanguage(
   if (mode === 'zh-CN' || mode === 'en-US') {
     return mode;
   }
-  return /^zh\b/i.test(systemLocale.trim()) ? 'zh-CN' : 'en-US';
+  return /^(?:ja|zh)\b/i.test(systemLocale.trim()) ? 'zh-CN' : 'en-US';
 }
 
 export function tr(lang: ResolvedLanguage, zh: string, en: string): string {

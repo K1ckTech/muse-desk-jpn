@@ -70,7 +70,7 @@ export const SplitBar: React.FC<SplitBarProps> = React.memo(({
         <span className="font-editorial text-[13px] truncate">{acct.name}</span>
         {runtime[acct.id]?.isGenerating && (
           <span
-            title={tr('正在生成回复…', 'Replying…')}
+            title={tr('返信を生成中…', 'Replying…')}
             className="w-2 h-2 rounded-full bg-[#C8641E] animate-pulse shrink-0"
           />
         )}
@@ -80,12 +80,12 @@ export const SplitBar: React.FC<SplitBarProps> = React.memo(({
 
   return (
     <div className="mb-2 h-8 p-0.5 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] flex items-center gap-1 shrink-0">
-      {renderPaneBadge(primary, 'primary', tr('左屏', 'Left'))}
-      {renderPaneBadge(secondary, 'secondary', tr('右屏', 'Right'))}
+      {renderPaneBadge(primary, 'primary', tr('左', 'Left'))}
+      {renderPaneBadge(secondary, 'secondary', tr('右', 'Right'))}
       <button
         type="button"
         onClick={onToggleBroadcast}
-        title={tr('打开/关闭同题群发栏', 'Toggle Prompt Broadcast Bar')}
+        title={tr('一斉送信バーを表示/非表示', 'Toggle Prompt Broadcast Bar')}
         className={`wf-press h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
           broadcastOpen
             ? 'bg-[var(--wf-accent)] text-[var(--wf-page)]'
@@ -93,12 +93,12 @@ export const SplitBar: React.FC<SplitBarProps> = React.memo(({
         }`}
       >
         <Radio className="w-3 h-3 text-current" />
-        <span>{tr('同题群发', 'Broadcast')}</span>
+        <span>{tr('一斉送信', 'Broadcast')}</span>
       </button>
       <button
         type="button"
         onClick={onToggleTheater}
-        title={tr('开启/关闭双 Muse 互动剧场', 'Toggle Dual-Muse Interactive Theater')}
+        title={tr('デュアル Muse シアターをオン/オフ', 'Toggle Dual-Muse Interactive Theater')}
         className={`wf-press h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
           theaterOpen
             ? 'bg-[var(--wf-accent)] text-[var(--wf-page)]'
@@ -106,12 +106,12 @@ export const SplitBar: React.FC<SplitBarProps> = React.memo(({
         }`}
       >
         <Sparkles className="w-3 h-3" />
-        <span>{tr('互动剧场', 'Theater')}</span>
+        <span>{tr('シアター', 'Theater')}</span>
       </button>
       <button
         type="button"
         onClick={onCloseSplit}
-        title={tr('退出分屏 (Ctrl+\\)', 'Exit Split Screen')}
+        title={tr('分割を終了 (Ctrl+\\)', 'Exit Split Screen')}
         className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-flag)] hover:bg-[var(--wf-page)] shrink-0 transition-colors"
       >
         <X className="w-3.5 h-3.5" />

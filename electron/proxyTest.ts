@@ -62,7 +62,7 @@ export async function testProxy(proxyUrl: string): Promise<ProxyTestResult> {
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : '代理连接失败',
+      error: err instanceof Error ? err.message : 'プロキシ接続に失敗しました',
     };
   } finally {
     try {

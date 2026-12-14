@@ -105,11 +105,11 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
             WARM FOLIO · MUSE WORKSPACE
           </p>
           <h2 className="font-editorial text-[24px] leading-tight text-[var(--wf-ink)] mb-2">
-            {tr('欢迎来到 ', 'Welcome to ')}Muse<em className="italic text-[var(--wf-accent)]">Desk</em>
+            {tr('ようこそ ', 'Welcome to ')}Muse<em className="italic text-[var(--wf-accent)]">Desk</em>
           </h2>
           <p className="text-[13px] leading-relaxed text-[var(--wf-secondary)] mb-5">
             {tr(
-              '每个账号拥有完全独立的会话与本地存储空间，登录后会自动同步你的 Muse 形象与名称。',
+              '各アカウントは完全に独立したセッションとストレージで動作し、ログインすると Muse のアバターと名前が自動で同期されます。',
               'Each account runs in an isolated session & storage partition, and syncs your profile once signed in.'
             )}
           </p>
@@ -119,7 +119,7 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
             className="wf-press inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            {tr('添加第一个 Muse', 'Add First Account')}
+            {tr('最初の Muse を追加', 'Add First Account')}
           </button>
         </div>
       )}
@@ -130,11 +130,11 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
             <AlertCircle className="w-5 h-5 text-[var(--wf-flag)]" />
           </div>
           <h3 className="font-editorial text-[20px] text-[var(--wf-ink)] mb-1">
-            {tr(`「${activeAccount.name}」页面未能打开`, `Could not load "${activeAccount.name}"`)}
+            {tr(`「${activeAccount.name}」のページを読み込めませんでした`, `Could not load "${activeAccount.name}"`)}
           </h3>
           <p className="text-[12px] text-[var(--wf-tertiary)] mb-5 break-all">
             {activeRuntime?.errorMessage ||
-              tr('请检查网络连接或该账号的代理设置', 'Please check your network connection or account proxy settings')}
+              tr('ネットワーク接続またはアカウントのプロキシ設定を確認してください', 'Please check your network connection or account proxy settings')}
           </p>
           <button
             type="button"
@@ -142,7 +142,7 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
             className="wf-press inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)]"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            {tr('重新加载', 'Reload Page')}
+            {tr('再読み込み', 'Reload Page')}
           </button>
         </div>
       )}
@@ -172,11 +172,11 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
           <div>
             <p className="font-editorial text-[17px] text-[var(--wf-ink)]">
               {activeRuntime?.status === 'sleeping'
-                ? tr(`正在唤醒「${activeAccount.name}」…`, `Waking up "${activeAccount.name}"…`)
-                : tr(`正在打开「${activeAccount.name}」…`, `Loading "${activeAccount.name}"…`)}
+                ? tr(`起動中：「${activeAccount.name}」…`, `Waking up "${activeAccount.name}"…`)
+                : tr(`読み込み中：「${activeAccount.name}」…`, `Loading "${activeAccount.name}"…`)}
             </p>
             <p className="text-[11.5px] text-[var(--wf-tertiary)] mt-0.5">
-              {tr('独立沙盒会话', 'Isolated Session')} · {activeAccount.url}
+              {tr('独立サンドボックスセッション', 'Isolated Session')} · {activeAccount.url}
             </p>
           </div>
         </div>
@@ -186,7 +186,7 @@ export const StagePlaceholder: React.FC<StagePlaceholderProps> = React.memo(({
       {split.enabled && split.primaryId && split.secondaryId && (
         <div
           onPointerDown={handleDividerPointerDown}
-          title={tr('拖拽调整分屏比例', 'Drag to resize split pane')}
+          title={tr('ドラッグして分割比率を調整', 'Drag to resize split pane')}
           style={{ left: `calc(${(dragRatio ?? split.ratio) * 100}% - 4px)` }}
           className="absolute top-0 bottom-0 w-2 cursor-col-resize flex items-center justify-center bg-[var(--wf-canvas)] hover:bg-[var(--wf-accent-soft)] transition-colors z-10"
         >

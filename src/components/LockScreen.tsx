@@ -44,7 +44,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ open, onUnlock }) => {
         </h2>
         <p className="text-[12px] text-[var(--wf-secondary)] mt-1 mb-5">
           {tr(
-            '输入隐私锁 PIN 码以恢复你的 Muse 多账号工作台',
+            'プライバシーロックの PIN を入力して MuseDesk のロックを解除してください',
             'Enter your privacy PIN to unlock your MuseDesk workspace'
           )}
         </p>
@@ -58,7 +58,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ open, onUnlock }) => {
               setPin(e.target.value);
               if (error) setError(false);
             }}
-            placeholder={tr('输入 PIN 密码…', 'Enter PIN…')}
+            placeholder={tr('PIN を入力…', 'Enter PIN…')}
             className={`w-full h-10 px-4 rounded-full bg-[var(--wf-well)] border text-center text-[14px] tracking-widest text-[var(--wf-ink)] outline-none select-text transition-colors ${
               error
                 ? 'border-[var(--wf-flag)]'
@@ -68,7 +68,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ open, onUnlock }) => {
 
           {error && (
             <p className="text-[11.5px] text-[var(--wf-flag)]">
-              {tr('PIN 码不正确，请重试', 'Incorrect PIN, please try again')}
+              {tr('PIN が正しくありません。もう一度お試しください', 'Incorrect PIN, please try again')}
             </p>
           )}
 
@@ -78,7 +78,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ open, onUnlock }) => {
             className="wf-press w-full h-10 rounded-full text-[13px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
           >
             <ShieldCheck className="w-4 h-4" />
-            {checking ? tr('验证中…', 'Verifying…') : tr('解锁进入', 'Unlock')}
+            {checking ? tr('確認中…', 'Verifying…') : tr('ロック解除', 'Unlock')}
           </button>
         </form>
       </div>

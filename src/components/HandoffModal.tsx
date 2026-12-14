@@ -61,13 +61,13 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
         setText(
           isEn
             ? `[Context Handoff from "${sourceName}"]\nPlease continue helping with this conversation:\n\n${res.formatted}\n\nMy next request: `
-            : `【从「${sourceName}」接力对话上下文】\n请基于以下最近几轮对话继续协助我：\n\n${res.formatted}\n\n我接下来想问：`
+            : `【「${sourceName}」からの会話引き継ぎコンテキスト】\n以下の直近のやり取りを踏まえて引き続きサポートしてください：\n\n${res.formatted}\n\n続いての質問：`
         );
       } else {
         setText(
           isEn
             ? `[Context Handoff from "${sourceName}"]\nPlease continue from my previous session:\n`
-            : `【从「${sourceName}」接力对话】\n请基于我之前的对话继续：`
+            : `【「${sourceName}」からの会話引き継ぎ】\nこれまでの会話を踏まえて続けてください：`
         );
       }
     } finally {
@@ -134,13 +134,13 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                   </>
                 ) : (
                   <>
-                    带上下文<em className="italic text-[var(--wf-accent)]">接力切号</em>
+                    コンテキスト<em className="italic text-[var(--wf-accent)]">引き継ぎ切替</em>
                   </>
                 )}
               </h2>
               <p className="text-[11.5px] text-[var(--wf-secondary)]">
                 {tr(
-                  `从「${sourceAccount.name}」提取最近对话，一键迁移到其他账号无缝续聊`,
+                  `「${sourceAccount.name}」から直近の会話を抽出し、別アカウントへスムーズに引き継ぎます`,
                   `Extract recent context from "${sourceAccount.name}" and continue seamlessly in another account`
                 )}
               </p>
@@ -160,11 +160,11 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
           {candidateTargets.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <p className="font-editorial text-[16px] text-[var(--wf-ink)]">
-                {tr('暂无可接力的其他账号', 'No other accounts available')}
+                {tr('引き継ぎ可能な他のアカウントがありません', 'No other accounts available')}
               </p>
               <p className="text-[12px] text-[var(--wf-secondary)]">
                 {tr(
-                  '请先在左侧添加至少 2 个账号后再使用接力切号。',
+                  '引き継ぎ機能を使うには、左側からアカウントを 2 つ以上追加してください。',
                   'Add at least 2 accounts first to use Context Handoff.'
                 )}
               </p>
@@ -174,7 +174,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               {/* Target Selector */}
               <div className="space-y-1.5">
                 <label className="text-[11.5px] font-medium text-[var(--wf-secondary)]">
-                  {tr('选择接力目标账号', 'Target Account')}
+                  {tr('引き継ぎ先アカウントを選択', 'Target Account')}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap">
                   {candidateTargets.map((acct) => {
@@ -211,7 +211,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                               : 'bg-[#2F855A]/15 text-[#2F855A]'
                           }`}
                         >
-                          {cooling ? tr('冷却中', 'Cooldown') : tr('可用', 'Ready')}
+                          {cooling ? tr('クールダウン中', 'Cooldown') : tr('利用可能', 'Ready')}
                         </span>
                       </button>
                     );
@@ -224,7 +224,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11.5px] font-medium text-[var(--wf-secondary)]">
                     {tr(
-                      `接力消息预览与编辑${messageCount > 0 ? `（已提取 ${messageCount} 条）` : ''}`,
+                      `引き継ぎメッセージのプレビューと編集${messageCount > 0 ? `（${messageCount} 件抽出）` : ''}`,
                       `Handoff Prompt${messageCount > 0 ? ` (${messageCount} messages captured)` : ''}`
                     )}
                   </span>
@@ -235,7 +235,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--wf-accent)] hover:underline disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${loadingContext ? 'animate-spin' : ''}`} />
-                    {tr('重新抓取', 'Re-extract')}
+                    {tr('再取得', 'Re-extract')}
                   </button>
                 </div>
                 <textarea
@@ -243,7 +243,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={tr(
-                    '正在提取最近对话…你也可以手动粘贴或补充你的下一句提问',
+                    '直近の会話を抽出中… 手動で貼り付けたり次の質問を追記することもできます',
                     'Extracting recent messages… or type/paste your context here'
                   )}
                   className="w-full p-3 rounded-2xl bg-[var(--wf-well)] border border-[var(--wf-hairline)] text-[12.5px] text-[var(--wf-ink)] leading-relaxed outline-none select-text resize-y"
@@ -251,12 +251,12 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                 <div className="flex items-center justify-between text-[10.5px] text-[var(--wf-tertiary)]">
                   <span>
                     {tr(
-                      '支持自由删改内容，或在末尾补全你的下一个问题',
+                      '内容は自由に編集できます。末尾に次の質問を追記してください',
                       'Feel free to edit the summary or append your next instruction'
                     )}
                   </span>
                   <span className="tabular-nums">
-                    {tr(`${text.length} 字`, `${text.length} chars`)}
+                    {tr(`${text.length} 文字`, `${text.length} chars`)}
                   </span>
                 </div>
               </div>
@@ -274,7 +274,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                     <Sparkles className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
                     <span>
                       {tr(
-                        '在目标 Muse 账号新建「旁聊」避免混入主对话',
+                        '引き継ぎ先の Muse アカウントで新しい「サイドチャット」を開く',
                         'Open a fresh Muse "Side Chat" in target account'
                       )}
                     </span>
@@ -285,14 +285,14 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                   <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--wf-secondary)]">
                     <Clock className="w-3.5 h-3.5 text-[#C8641E]" />
                     {tr(
-                      `为源账号「${sourceAccount.name}」标记冷却：`,
+                      `引き継ぎ元「${sourceAccount.name}」のクールダウンを設定：`,
                       `Cooldown timer for "${sourceAccount.name}":`
                     )}
                   </span>
                   <div className="flex items-center gap-1">
                     {(
                       [
-                        { val: null, label: tr('不标记', 'None') },
+                        { val: null, label: tr('設定しない', 'None') },
                         { val: 30, label: '30m' },
                         { val: 60, label: '1h' },
                         { val: 180, label: '3h' },
@@ -327,7 +327,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               onClick={onClose}
               className="h-8.5 px-4 rounded-full text-[12px] text-[var(--wf-secondary)] hover:bg-[var(--wf-well)]"
             >
-              {tr('取消', 'Cancel')}
+              {tr('キャンセル', 'Cancel')}
             </button>
             <button
               type="button"
@@ -336,7 +336,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               className="wf-press h-8.5 px-4 rounded-full text-[12px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] border border-[var(--wf-hairline)] text-[var(--wf-ink)] inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <TextCursorInput className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
-              {tr('切换并填入输入框', 'Switch & Pre-fill')}
+              {tr('切り替えて入力欄に挿入', 'Switch & Pre-fill')}
             </button>
             <button
               type="button"
@@ -345,7 +345,7 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               className="wf-press h-8.5 px-4 rounded-full text-[12px] font-medium bg-[var(--wf-accent)] text-[var(--wf-page)] hover:bg-[var(--wf-accent-hover)] inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <Send className="w-3.5 h-3.5" />
-              {tr('切换并直接发送', 'Switch & Send')}
+              {tr('切り替えてそのまま送信', 'Switch & Send')}
             </button>
           </div>
         )}

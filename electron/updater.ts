@@ -183,7 +183,7 @@ export class UpdateService {
           errorMessage:
             err instanceof Error
               ? err.message
-              : tr(this.getLang(), '检查更新失败', 'Update check failed'),
+              : tr(this.getLang(), '更新の確認に失敗しました', 'Update check failed'),
           checkedAt: Date.now(),
         });
       }
@@ -235,7 +235,7 @@ export class UpdateService {
             ? err.message
             : tr(
                 this.getLang(),
-                '无法连接 GitHub 检查更新，请检查网络或代理',
+                'GitHub Releases に接続できません。ネットワークまたはプロキシを確認してください',
                 'Could not reach GitHub Releases. Please check your network or proxy.'
               ),
         checkedAt: Date.now(),
@@ -260,7 +260,7 @@ export class UpdateService {
         errorMessage:
           err instanceof Error
             ? err.message
-            : tr(this.getLang(), '下载更新失败', 'Failed to download update'),
+            : tr(this.getLang(), 'アップデートのダウンロードに失敗しました', 'Failed to download update'),
       });
     }
   }

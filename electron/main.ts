@@ -99,7 +99,7 @@ function registerAllGlobalShortcuts(
     if (seen.has(norm)) {
       return {
         ok: false,
-        error: tr(lang, `快捷键冲突：${s.key} 被重复使用`, `Duplicate shortcut conflict: ${s.key}`),
+        error: tr(lang, `ショートカットの重複：${s.key} が重複して割り当てられています`, `Duplicate shortcut conflict: ${s.key}`),
       };
     }
     seen.add(norm);
@@ -139,7 +139,7 @@ function registerAllGlobalShortcuts(
   ) {
     return {
       ok: false,
-      error: tr(lang, `快捷键注册失败：${specs[0].key}`, `Failed to register shortcut: ${specs[0].key}`),
+      error: tr(lang, `ショートカットの登録に失敗しました：${specs[0].key}`, `Failed to register shortcut: ${specs[0].key}`),
     };
   }
 
@@ -150,7 +150,7 @@ function registerAllGlobalShortcuts(
   ) {
     return {
       ok: false,
-      error: tr(lang, `快捷键注册失败：${specs[1].key}`, `Failed to register shortcut: ${specs[1].key}`),
+      error: tr(lang, `ショートカットの登録に失敗しました：${specs[1].key}`, `Failed to register shortcut: ${specs[1].key}`),
     };
   }
 
@@ -161,7 +161,7 @@ function registerAllGlobalShortcuts(
   ) {
     return {
       ok: false,
-      error: tr(lang, `快捷键注册失败：${specs[2].key}`, `Failed to register shortcut: ${specs[2].key}`),
+      error: tr(lang, `ショートカットの登録に失敗しました：${specs[2].key}`, `Failed to register shortcut: ${specs[2].key}`),
     };
   }
 
@@ -220,29 +220,29 @@ function installMacApplicationMenu(lang: ResolvedLanguage): void {
     {
       label: 'MuseDesk',
       submenu: [
-        { role: 'about', label: t('关于 MuseDesk', 'About MuseDesk') },
+        { role: 'about', label: t('MuseDesk について', 'About MuseDesk') },
         { type: 'separator' },
-        { role: 'hide', label: t('隐藏 MuseDesk', 'Hide MuseDesk') },
-        { role: 'hideOthers', label: t('隐藏其他', 'Hide Others') },
-        { role: 'unhide', label: t('全部显示', 'Show All') },
+        { role: 'hide', label: t('MuseDesk を隠す', 'Hide MuseDesk') },
+        { role: 'hideOthers', label: t('ほかを隠す', 'Hide Others') },
+        { role: 'unhide', label: t('すべてを表示', 'Show All') },
         { type: 'separator' },
-        { role: 'quit', label: t('退出 MuseDesk', 'Quit MuseDesk') },
+        { role: 'quit', label: t('MuseDesk を終了', 'Quit MuseDesk') },
       ],
     },
     {
-      label: t('编辑', 'Edit'),
+      label: t('編集', 'Edit'),
       submenu: [
-        { role: 'undo', label: t('撤销', 'Undo') },
-        { role: 'redo', label: t('重做', 'Redo') },
+        { role: 'undo', label: t('元に戻す', 'Undo') },
+        { role: 'redo', label: t('やり直す', 'Redo') },
         { type: 'separator' },
-        { role: 'cut', label: t('剪切', 'Cut') },
-        { role: 'copy', label: t('复制', 'Copy') },
-        { role: 'paste', label: t('粘贴', 'Paste') },
-        { role: 'selectAll', label: t('全选', 'Select All') },
+        { role: 'cut', label: t('切り取り', 'Cut') },
+        { role: 'copy', label: t('コピー', 'Copy') },
+        { role: 'paste', label: t('貼り付け', 'Paste') },
+        { role: 'selectAll', label: t('すべて選択', 'Select All') },
       ],
     },
     {
-      label: t('窗口', 'Window'),
+      label: t('ウィンドウ', 'Window'),
       submenu: [
         {
           label: t('最小化', 'Minimize'),
@@ -250,7 +250,7 @@ function installMacApplicationMenu(lang: ResolvedLanguage): void {
             mainWindow?.minimize();
           },
         },
-        { role: 'front', label: t('前置全部窗口', 'Bring All to Front') },
+        { role: 'front', label: t('すべてを手前に移動', 'Bring All to Front') },
       ],
     },
   ];
@@ -426,7 +426,7 @@ function createWindow(): void {
   tray.setToolTip(
     tr(
       resolveLanguage(settings.language, app.getLocale()),
-      'MuseDesk — Muse AI 多账号工作台',
+      'MuseDesk — Muse AI マルチアカウントワークスペース',
       'MuseDesk — Multi-Account Workspace'
     )
   );
@@ -650,13 +650,13 @@ function registerIpcHandlers(): void {
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
           return {
             ok: false,
-            error: tr(lang, 'WebDAV 地址须以 http:// 或 https:// 开头', 'URL must start with http:// or https://'),
+            error: tr(lang, 'WebDAV の URL は http:// または https:// で始まる必要があります', 'URL must start with http:// or https://'),
           };
         }
       } catch {
         return {
           ok: false,
-          error: tr(lang, 'WebDAV 地址格式无效', 'Invalid WebDAV URL'),
+          error: tr(lang, 'WebDAV URL の形式が正しくありません', 'Invalid WebDAV URL'),
         };
       }
     }
@@ -682,7 +682,7 @@ function registerIpcHandlers(): void {
     if (!url) {
       return {
         ok: false,
-        error: tr(lang, '请先填写 WebDAV 地址', 'Please enter WebDAV URL first'),
+        error: tr(lang, '先に WebDAV URL を入力してください', 'Please enter WebDAV URL first'),
       };
     }
     return testWebDav(url, username, password, lang);
@@ -693,7 +693,7 @@ function registerIpcHandlers(): void {
     const s = store.getSettings();
     const secrets = store.getWebDavSecrets();
     if (!s.webdavUrl.trim()) {
-      return { ok: false, error: tr(lang, '请先配置 WebDAV 地址', 'Configure WebDAV URL first') };
+      return { ok: false, error: tr(lang, '先に WebDAV URL を設定してください', 'Configure WebDAV URL first') };
     }
     const all = store.getAll();
     const res = await pushWebDav(
@@ -723,7 +723,7 @@ function registerIpcHandlers(): void {
     const s = store.getSettings();
     const secrets = store.getWebDavSecrets();
     if (!s.webdavUrl.trim()) {
-      return { ok: false, error: tr(lang, '请先配置 WebDAV 地址', 'Configure WebDAV URL first') };
+      return { ok: false, error: tr(lang, '先に WebDAV URL を設定してください', 'Configure WebDAV URL first') };
     }
     const res = await pullWebDav(
       s.webdavUrl,
@@ -896,7 +896,7 @@ function registerIpcHandlers(): void {
       tray?.setToolTip(
         tr(
           nextLang,
-          'MuseDesk — Muse AI 多账号工作台',
+          'MuseDesk — Muse AI マルチアカウントワークスペース',
           'MuseDesk — Multi-Account Workspace'
         )
       );

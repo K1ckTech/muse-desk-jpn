@@ -215,10 +215,10 @@ export class QuickCaptureManager {
       if (status === 'denied' || status === 'restricted') {
         await dialog.showMessageBox(this.mainWindow, {
           type: 'info',
-          title: tr(lang, '需要屏幕录制权限', 'Screen Recording Permission Needed'),
+          title: tr(lang, '画面収録の権限が必要です', 'Screen Recording Permission Needed'),
           message: tr(
             lang,
-            '请在 macOS「系统设置 → 隐私与安全性 → 屏幕录制」中允许 MuseDesk 后重试。',
+            'macOS の「システム設定 → プライバシーとセキュリティ → 画面収録」で MuseDesk を許可してから再試行してください。',
             'Enable Screen Recording permission for MuseDesk in System Settings → Privacy & Security.'
           ),
         });

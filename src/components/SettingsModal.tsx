@@ -108,10 +108,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       defaultUrl: defaultUrlDraft.trim() || 'https://muse.ai',
     });
     if (res.ok) {
-      setFeedback(tr('设置已保存并生效', 'Settings saved'));
+      setFeedback(tr('設定を保存しました', 'Settings saved'));
       setTimeout(() => setFeedback(null), 2500);
     } else {
-      setFeedback(res.error || tr('保存失败', 'Failed to save'));
+      setFeedback(res.error || tr('保存に失敗しました', 'Failed to save'));
     }
   };
 
@@ -123,7 +123,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       passphrase: webdavPassphraseDraft ? webdavPassphraseDraft : undefined,
     });
     if (!res.ok) {
-      setWebdavStatusMsg(res.error || tr('保存 WebDAV 配置失败', 'Failed to save WebDAV config'));
+      setWebdavStatusMsg(res.error || tr('WebDAV 設定の保存に失敗しました', 'Failed to save WebDAV config'));
       return false;
     }
     if (webdavPassDraft) setWebdavPassDraft('');
@@ -150,10 +150,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setFeedback(
       res.ok
         ? tr(
-            `已成功导入 ${res.count ?? 0} 个账号配置`,
+            `${res.count ?? 0} 件のアカウント設定をインポートしました`,
             `Imported ${res.count ?? 0} account(s)`
           )
-        : res.error || tr('导入失败', 'Import failed')
+        : res.error || tr('インポートに失敗しました', 'Import failed')
     );
     e.target.value = '';
   };
@@ -173,7 +173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </h2>
             <p className="text-[11.5px] text-[var(--wf-secondary)] mt-0.5">
               {tr(
-                '在线更新、外观语言、后台预热、代理测速与隐私安全',
+                'アップデート、外観・言語、バックグラウンド先読み、プロキシ・プライバシー設定',
                 'Updates, language, appearance, preloading, proxy & privacy'
               )}
             </p>
@@ -192,10 +192,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-                {tr('软件更新', 'Software Updates')}
+                {tr('ソフトウェア更新', 'Software Updates')}
               </h3>
               <span className="text-[11px] tabular-nums text-[var(--wf-tertiary)]">
-                {tr(`当前版本 v${appVersion}`, `Current v${appVersion}`)}
+                {tr(`現在のバージョン v${appVersion}`, `Current v${appVersion}`)}
               </span>
             </div>
 
@@ -204,26 +204,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="font-editorial text-[15.5px] text-[var(--wf-ink)]">
                     {updateState.status === 'checking'
-                      ? tr('正在检查新版本…', 'Checking for updates…')
+                      ? tr('新しいバージョンを確認中…', 'Checking for updates…')
                       : updateState.status === 'available'
                         ? tr(
-                            `发现新版本 v${updateState.latestVersion}`,
+                            `新しいバージョンが利用可能：v${updateState.latestVersion}`,
                             `Update available: v${updateState.latestVersion}`
                           )
                         : updateState.status === 'downloading'
                           ? tr(
-                              `正在下载更新 (${updateState.downloadPercent ?? 0}%)`,
+                              `更新をダウンロード中 (${updateState.downloadPercent ?? 0}%)`,
                               `Downloading update (${updateState.downloadPercent ?? 0}%)`
                             )
                           : updateState.status === 'downloaded'
                             ? tr(
-                                `v${updateState.latestVersion} 已下载就绪`,
+                                `v${updateState.latestVersion} のインストール準備が完了しました`,
                                 `v${updateState.latestVersion} ready to install`
                               )
                             : updateState.status === 'up-to-date'
-                              ? tr('当前已是最新版本', "You're up to date")
+                              ? tr('最新バージョンです', "You're up to date")
                               : updateState.status === 'error'
-                                ? tr('检查更新失败', 'Update check failed')
+                                ? tr('更新の確認に失敗しました', 'Update check failed')
                                 : `MuseDesk v${appVersion}`}
                   </span>
                   {updateState.status === 'up-to-date' && (
@@ -253,12 +253,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {updateState.canAutoInstall ? (
                       <>
                         <Download className="w-3.5 h-3.5" />
-                        {tr('立即下载更新', 'Download Update')}
+                        {tr('今すぐダウンロード', 'Download Update')}
                       </>
                     ) : (
                       <>
                         <ExternalLink className="w-3.5 h-3.5" />
-                        {tr('前往下载新版', 'Download Release')}
+                        {tr('リリースページを開く', 'Download Release')}
                       </>
                     )}
                   </button>
@@ -271,7 +271,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className="wf-press h-8 px-3.5 rounded-full text-[12px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] inline-flex items-center gap-1.5"
                   >
                     <ArrowUpCircle className="w-3.5 h-3.5" />
-                    {tr('立即重启并安装', 'Restart & Install')}
+                    {tr('再起動してインストール', 'Restart & Install')}
                   </button>
                 )}
 
@@ -291,8 +291,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       }`}
                     />
                     {updateState.status === 'checking'
-                      ? tr('检查中…', 'Checking…')
-                      : tr('检查更新', 'Check Updates')}
+                      ? tr('確認中…', 'Checking…')
+                      : tr('更新を確認', 'Check Updates')}
                   </button>
                 )}
               </div>
@@ -322,7 +322,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-[var(--wf-ink)]">
                       v{updateState.latestVersion || updateState.currentVersion}{' '}
-                      {tr('更新内容', 'Release Notes')}
+                      {tr('リリースノート', 'Release Notes')}
                     </span>
                     <button
                       type="button"
@@ -330,7 +330,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="inline-flex items-center gap-1 text-[10.5px] text-[var(--wf-accent)] hover:underline"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      {tr('查看发布页', 'View on GitHub')}
+                      {tr('GitHub で見る', 'View on GitHub')}
                     </button>
                   </div>
                   <div className="text-[11.5px] text-[var(--wf-secondary)] whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed select-text">
@@ -346,13 +346,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="inline-flex items-center gap-1 text-[11px] text-[var(--wf-accent)] hover:underline"
               >
                 <ExternalLink className="w-3 h-3" />
-                {tr('在浏览器中打开 GitHub Releases', 'Open GitHub Releases')}
+                {tr('ブラウザで GitHub Releases を開く', 'Open GitHub Releases')}
               </button>
             )}
 
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <span className="text-[12.5px] text-[var(--wf-ink)]">
-                {tr('启动时自动检查更新', 'Check for updates automatically on launch')}
+                {tr('起動時に自動で更新を確認する', 'Check for updates automatically on launch')}
               </span>
               <input
                 type="checkbox"
@@ -368,19 +368,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Appearance & Language */}
           <section className="space-y-3 pt-4 border-t border-[var(--wf-hairline)]">
             <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-              {tr('外观、语言与材质', 'Appearance & Language')}
+              {tr('外観・言語・ウィンドウ質感', 'Appearance & Language')}
             </h3>
 
             {/* Language Selector */}
             <div>
               <label className="block text-[12px] text-[var(--wf-secondary)] mb-1.5">
-                {tr('界面语言 (Language)', 'Interface Language')}
+                {tr('表示言語 (Language)', 'Interface Language')}
               </label>
               <div className="p-1 rounded-full bg-[var(--wf-well)] grid grid-cols-3 gap-1">
                 {(
                   [
-                    { id: 'system', label: tr('跟随系统', 'Auto (System)') },
-                    { id: 'zh-CN', label: '简体中文' },
+                    { id: 'system', label: tr('システムに従う', 'Auto (System)') },
+                    { id: 'zh-CN', label: '日本語' },
                     { id: 'en-US', label: 'English' },
                   ] as { id: LanguageMode; label: string }[]
                 ).map((item) => (
@@ -404,9 +404,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="p-1 rounded-full bg-[var(--wf-well)] grid grid-cols-3 gap-1">
               {(
                 [
-                  { id: 'light', label: tr('浅色纸感', 'Light Folio') },
-                  { id: 'dark', label: tr('深色浓缩', 'Dark Espresso') },
-                  { id: 'system', label: tr('跟随系统', 'System') },
+                  { id: 'light', label: tr('ライト', 'Light Folio') },
+                  { id: 'dark', label: tr('ダーク', 'Dark Espresso') },
+                  { id: 'system', label: tr('システム', 'System') },
                 ] as { id: ThemeMode; label: string }[]
               ).map((item) => (
                 <button
@@ -426,7 +426,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <div>
               <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
-                {tr('新建账号默认网址', 'Default URL for New Accounts')}
+                {tr('新規アカウントのデフォルト URL', 'Default URL for New Accounts')}
               </label>
               <input
                 type="text"
@@ -439,11 +439,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <div>
                 <div className="text-[12.5px] text-[var(--wf-ink)]">
-                  {tr('随 Muse 头像自动适配强调色', 'Dynamic accent color from avatar')}
+                  {tr('Muse アバターに合わせてアクセントカラーを自動調整', 'Dynamic accent color from avatar')}
                 </div>
                 <div className="text-[11px] text-[var(--wf-tertiary)]">
                   {tr(
-                    '根据当前角色立绘主色调动态切换书签丝带与点缀色',
+                    '現在のキャラクターアバターの基調色に合わせて強調色やブックマーク色を滑らかに切り替えます',
                     "Adapts accent & bookmark colors to the active Muse's portrait"
                   )}
                 </div>
@@ -460,13 +460,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <div className="text-[12.5px] text-[var(--wf-ink)]">
                   {tr(
-                    '窗口半透明材质（Win11 Mica / macOS Vibrancy）',
+                    'ウィンドウの半透明マテリアル（Win11 Mica / macOS Vibrancy）',
                     'Translucent window material (Win11 Mica / macOS Vibrancy)'
                   )}
                 </div>
                 <div className="text-[11px] text-[var(--wf-tertiary)]">
                   {tr(
-                    '让暖纸侧边栏与标题栏柔和透出桌面壁纸色调（重启或切换主题后生效）',
+                    'サイドバーとタイトルバーにデスクトップ壁紙の色合いを柔らかく透過させます（再起動またはテーマ切替で反映）',
                     'Subtly blends desktop wallpaper tones behind the sidebar and title bar'
                   )}
                 </div>
@@ -485,12 +485,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-                  {tr('加载速度与内存休眠', 'Performance & Hibernation')}
+                  {tr('パフォーマンスとメモリ休止', 'Performance & Hibernation')}
                 </h3>
                 {totalMemoryMB > 0 && (
                   <p className="text-[11px] text-[var(--wf-tertiary)] tabular-nums mt-0.5">
                     {tr(
-                      `当前活跃账号合计占用约 ${totalMemoryMB} MB`,
+                      `アクティブなアカウントの合計メモリ使用量：約 ${totalMemoryMB} MB`,
                       `Active accounts total: ~${totalMemoryMB} MB`
                     )}
                   </p>
@@ -502,18 +502,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="wf-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)]"
               >
                 <MoonStar className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
-                {tr('立即休眠后台账号', 'Hibernate Inactive')}
+                {tr('バックグラウンドを休止', 'Hibernate Inactive')}
               </button>
             </div>
 
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <div>
                 <div className="text-[12.5px] text-[var(--wf-ink)]">
-                  {tr('后台静默预热其他账号（推荐）', 'Silent background preloading (Recommended)')}
+                  {tr('他のアカウントをバックグラウンドで静かに先読み（推奨）', 'Silent background preloading (Recommended)')}
                 </div>
                 <div className="text-[11px] text-[var(--wf-tertiary)]">
                   {tr(
-                    '打开主号后自动在后台预载其余 Muse 账号，首次切换秒开不等待',
+                    '起動後に他アカウントをバックグラウンドで事前読み込みし、初回切替時の待ち時間をなくします',
                     'Warms up secondary accounts after launch for instant switching'
                   )}
                 </div>
@@ -530,7 +530,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <div className="flex items-center justify-between py-1">
               <span className="text-[12.5px] text-[var(--wf-ink)]">
-                {tr('自动休眠闲置账号（已置顶账号除外）', 'Auto-hibernate idle accounts (except pinned)')}
+                {tr('アイドルアカウントの自動休止（ピン留め除く）', 'Auto-hibernate idle accounts (except pinned)')}
               </span>
               <select
                 value={settings.autoHibernateMinutes}
@@ -539,23 +539,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }
                 className="h-8 px-3 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] text-[12px] text-[var(--wf-ink)] outline-none"
               >
-                <option value={0}>{tr('关闭', 'Off')}</option>
-                <option value={5}>{tr('5 分钟', '5 min')}</option>
-                <option value={10}>{tr('10 分钟', '10 min')}</option>
-                <option value={15}>{tr('15 分钟', '15 min')}</option>
-                <option value={30}>{tr('30 分钟', '30 min')}</option>
-                <option value={60}>{tr('60 分钟', '60 min')}</option>
+                <option value={0}>{tr('オフ', 'Off')}</option>
+                <option value={5}>{tr('5 分', '5 min')}</option>
+                <option value={10}>{tr('10 分', '10 min')}</option>
+                <option value={15}>{tr('15 分', '15 min')}</option>
+                <option value={30}>{tr('30 分', '30 min')}</option>
+                <option value={60}>{tr('60 分', '60 min')}</option>
               </select>
             </div>
 
             <div className="flex items-center justify-between py-1">
               <div>
                 <div className="text-[12.5px] text-[var(--wf-ink)]">
-                  {tr('最多同时保持活跃账号数', 'Max concurrent active accounts')}
+                  {tr('同時アクティブアカウント数の上限', 'Max concurrent active accounts')}
                 </div>
                 <div className="text-[11px] text-[var(--wf-tertiary)]">
                   {tr(
-                    '超出上限时自动休眠最久未使用的非置顶后台账号，大幅减轻多号卡顿',
+                    '上限を超えると最も長く未使用の非ピン留めアカウントを自動で休止し、動作の重さを軽減します',
                     'Auto-hibernates oldest unused unpinned background accounts to prevent lag'
                   )}
                 </div>
@@ -567,10 +567,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }
                 className="h-8 px-3 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] text-[12px] text-[var(--wf-ink)] outline-none"
               >
-                <option value={2}>{tr('最多 2 个（最省资源）', 'Max 2 (Lowest RAM)')}</option>
-                <option value={3}>{tr('最多 3 个（推荐）', 'Max 3 (Recommended)')}</option>
-                <option value={4}>{tr('最多 4 个', 'Max 4')}</option>
-                <option value={0}>{tr('不限制', 'Unlimited')}</option>
+                <option value={2}>{tr('最大 2 件（省メモリ）', 'Max 2 (Lowest RAM)')}</option>
+                <option value={3}>{tr('最大 3 件（推奨）', 'Max 3 (Recommended)')}</option>
+                <option value={4}>{tr('最大 4 件', 'Max 4')}</option>
+                <option value={0}>{tr('無制限', 'Unlimited')}</option>
               </select>
             </div>
           </section>
@@ -578,12 +578,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Desktop & Proxy */}
           <section className="space-y-3 pt-4 border-t border-[var(--wf-hairline)]">
             <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-              {tr('桌面行为与全局代理', 'Desktop Behavior & Global Proxy')}
+              {tr('デスクトップ動作とグローバルプロキシ', 'Desktop Behavior & Global Proxy')}
             </h3>
 
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <span className="text-[12.5px] text-[var(--wf-ink)]">
-                {tr('关闭窗口时最小化到系统托盘', 'Minimize to tray when closing window')}
+                {tr('ウィンドウを閉じたときにシステムトレイへ最小化', 'Minimize to tray when closing window')}
               </span>
               <input
                 type="checkbox"
@@ -595,7 +595,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <span className="text-[12.5px] text-[var(--wf-ink)]">
-                {tr('静音后台账号未读红点提醒', 'Mute unread badge alerts for background accounts')}
+                {tr('バックグラウンドアカウントの未読バッジ通知をミュート', 'Mute unread badge alerts for background accounts')}
               </span>
               <input
                 type="checkbox"
@@ -608,7 +608,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <label className="flex items-center justify-between py-1 cursor-pointer">
               <span className="text-[12.5px] text-[var(--wf-ink)]">
                 {tr(
-                  '后台回复完成时发送桌面通知',
+                  'バックグラウンドでの返信完了時にデスクトップ通知を表示',
                   'Desktop notification when background replies finish'
                 )}
               </span>
@@ -625,7 +625,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
-                  {tr('全局唤出快捷键', 'Global Toggle Shortcut')}
+                  {tr('ウィンドウ表示切替ショートカット', 'Global Toggle Shortcut')}
                 </label>
                 <input
                   type="text"
@@ -637,7 +637,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div>
                 <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
-                  {tr('悬浮速问快捷键', 'Quick Ask Shortcut')}
+                  {tr('クイック質問ショートカット', 'Quick Ask Shortcut')}
                 </label>
                 <input
                   type="text"
@@ -649,7 +649,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div>
                 <label className="block text-[12px] text-[var(--wf-secondary)] mb-1">
-                  {tr('截屏直贴快捷键', 'Region Screenshot Shortcut')}
+                  {tr('画面キャプチャ送信ショートカット', 'Region Screenshot Shortcut')}
                 </label>
                 <input
                   type="text"
@@ -662,7 +662,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[12px] text-[var(--wf-secondary)]">
-                    {tr('全局默认代理（留空走系统）', 'Global Proxy (blank = system)')}
+                    {tr('グローバルデフォルトプロキシ（空欄はシステム設定）', 'Global Proxy (blank = system)')}
                   </label>
                   <button
                     type="button"
@@ -679,7 +679,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--wf-accent)] hover:underline disabled:opacity-50"
                   >
                     <Activity className="w-3 h-3" />
-                    {testingProxy ? tr('测速中…', 'Testing…') : tr('测速', 'Test')}
+                    {testingProxy ? tr('テスト中…', 'Testing…') : tr('テスト', 'Test')}
                   </button>
                 </div>
                 <input
@@ -700,7 +700,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     {proxyResult.ok
                       ? `✓ ${proxyResult.latencyMs}ms${proxyResult.region ? ` · ${proxyResult.region}` : ''}${proxyResult.ip ? ` (${proxyResult.ip})` : ''}`
-                      : `✗ ${proxyResult.error || tr('连接失败', 'Connection failed')}`}
+                      : `✗ ${proxyResult.error || tr('接続に失敗しました', 'Connection failed')}`}
                   </p>
                 )}
               </div>
@@ -713,7 +713,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => void handleSaveNetworkAndShortcut()}
                 className="wf-press h-8 px-4 rounded-full text-[12px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)]"
               >
-                {tr('应用网络与快捷键设置', 'Apply Network & Shortcut')}
+                {tr('ネットワークとショートカットを適用', 'Apply Network & Shortcut')}
               </button>
             </div>
           </section>
@@ -722,12 +722,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <section className="space-y-3 pt-4 border-t border-[var(--wf-hairline)]">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-                {tr('隐私锁保护 (PIN)', 'Privacy PIN Lock')}
+                {tr('プライバシーロック (PIN)', 'Privacy PIN Lock')}
               </h3>
               {settings.pinHash && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--wf-accent)]">
                   <Lock className="w-3 h-3" />
-                  {tr('已启用', 'Enabled')}
+                  {tr('有効', 'Enabled')}
                 </span>
               )}
             </div>
@@ -739,8 +739,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange={(e) => setPinDraft(e.target.value)}
                 placeholder={
                   settings.pinHash
-                    ? tr('输入新 PIN 密码以修改…', 'Enter new PIN to update…')
-                    : tr('设置锁屏 PIN 密码…', 'Set a lock PIN…')
+                    ? tr('新しい PIN を入力して変更…', 'Enter new PIN to update…')
+                    : tr('ロック用 PIN を設定…', 'Set a lock PIN…')
                 }
                 className="flex-1 h-9 px-3.5 rounded-xl bg-[var(--wf-well)] text-[12.5px] text-[var(--wf-ink)] outline-none select-text"
               />
@@ -750,22 +750,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={async () => {
                   await window.museDesk.setPin(pinDraft);
                   setPinDraft('');
-                  setFeedback(tr('隐私锁 PIN 已保存', 'Privacy PIN saved'));
+                  setFeedback(tr('プライバシー PIN を保存しました', 'Privacy PIN saved'));
                 }}
                 className="wf-press h-9 px-4 rounded-full text-[12px] font-medium text-[var(--wf-page)] bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] disabled:opacity-40"
               >
-                {settings.pinHash ? tr('更新 PIN', 'Update PIN') : tr('启用锁屏', 'Enable PIN')}
+                {settings.pinHash ? tr('PIN を更新', 'Update PIN') : tr('ロックを有効化', 'Enable PIN')}
               </button>
               {settings.pinHash && (
                 <button
                   type="button"
                   onClick={async () => {
                     await window.museDesk.clearPin();
-                    setFeedback(tr('隐私锁已关闭', 'Privacy lock disabled'));
+                    setFeedback(tr('プライバシーロックを無効にしました', 'Privacy lock disabled'));
                   }}
                   className="wf-press h-9 px-3.5 rounded-full text-[12px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-flag)]/12 hover:text-[var(--wf-flag)] text-[var(--wf-secondary)]"
                 >
-                  {tr('清除', 'Clear')}
+                  {tr('解除', 'Clear')}
                 </button>
               )}
             </div>
@@ -773,7 +773,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {settings.pinHash && (
               <div className="flex items-center justify-between py-1">
                 <span className="text-[12.5px] text-[var(--wf-ink)]">
-                  {tr('电脑空闲自动锁定', 'Auto-lock after idle time')}
+                  {tr('PC アイドル時の自動ロック', 'Auto-lock after idle time')}
                 </span>
                 <select
                   value={settings.autoLockMinutes}
@@ -782,10 +782,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }
                   className="h-8 px-3 rounded-full bg-[var(--wf-well)] border border-[var(--wf-hairline)] text-[12px] text-[var(--wf-ink)] outline-none"
                 >
-                  <option value={0}>{tr('关闭', 'Off')}</option>
-                  <option value={5}>{tr('5 分钟', '5 min')}</option>
-                  <option value={15}>{tr('15 分钟', '15 min')}</option>
-                  <option value={30}>{tr('30 分钟', '30 min')}</option>
+                  <option value={0}>{tr('オフ', 'Off')}</option>
+                  <option value={5}>{tr('5 分', '5 min')}</option>
+                  <option value={15}>{tr('15 分', '15 min')}</option>
+                  <option value={30}>{tr('30 分', '30 min')}</option>
                 </select>
               </div>
             )}
@@ -797,12 +797,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
                 <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-                  {tr('AES-256 加密云同步 (WebDAV)', 'Encrypted WebDAV Sync (AES-256)')}
+                  {tr('AES-256 暗号化クラウド同期 (WebDAV)', 'Encrypted WebDAV Sync (AES-256)')}
                 </h3>
               </div>
               {webdavStatus.lastSyncAt && (
                 <span className="text-[10.5px] text-[var(--wf-tertiary)] tabular-nums">
-                  {tr('上次同步：', 'Last: ')}
+                  {tr('最終同期：', 'Last: ')}
                   {new Date(webdavStatus.lastSyncAt).toLocaleString()}
                 </span>
               )}
@@ -810,7 +810,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <p className="text-[11px] text-[var(--wf-tertiary)]">
               {tr(
-                '本地 AES-256-GCM 端到端加密后同步账号配置、技能与 MCP 库及记忆卡（不含登录 Cookie，支持坚果云 / Nextcloud）。',
+                'ローカルで AES-256-GCM エンドツーエンド暗号化し、アカウント設定・スキル & MCP ハブ・コンテキストカードを同期します（ログイン Cookie は含みません。Jianguoyun / Nextcloud 対応）。',
                 'Syncs accounts, Skills/MCP hub & context cards using local AES-256-GCM encryption (excludes login cookies).'
               )}
             </p>
@@ -827,7 +827,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="text"
                 value={webdavUserDraft}
                 onChange={(e) => setWebdavUserDraft(e.target.value)}
-                placeholder={tr('WebDAV 用户名 / 邮箱', 'WebDAV Username')}
+                placeholder={tr('WebDAV ユーザー名 / メール', 'WebDAV Username')}
                 className="h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
               />
               <input
@@ -836,8 +836,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange={(e) => setWebdavPassDraft(e.target.value)}
                 placeholder={
                   webdavStatus.hasPassword
-                    ? tr('应用密码（已保存，留空不改）', 'App Password (saved)')
-                    : tr('WebDAV 应用专用密码', 'WebDAV App Password')
+                    ? tr('アプリパスワード（保存済み・空欄で維持）', 'App Password (saved)')
+                    : tr('WebDAV アプリ専用パスワード', 'WebDAV App Password')
                 }
                 className="h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
               />
@@ -847,8 +847,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange={(e) => setWebdavPassphraseDraft(e.target.value)}
                 placeholder={
                   webdavStatus.hasPassphrase
-                    ? tr('加密同步口令（已保存，留空不改）', 'E2EE Passphrase (saved)')
-                    : tr('端到端加密口令（自定义，双端须一致）', 'E2EE Passphrase (same on all devices)')
+                    ? tr('暗号化パスフレーズ（保存済み・空欄で維持）', 'E2EE Passphrase (saved)')
+                    : tr('E2EE 暗号化パスフレーズ（全端末で同じ値を設定）', 'E2EE Passphrase (same on all devices)')
                 }
                 className="col-span-2 h-8.5 px-3 rounded-xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] outline-none select-text"
               />
@@ -867,8 +867,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     const res = await window.museDesk.testWebDavConnection();
                     setWebdavStatusMsg(
                       res.ok
-                        ? res.error || tr('WebDAV 连接正常', 'WebDAV connection OK')
-                        : res.error || tr('连接失败', 'Connection failed')
+                        ? res.error || tr('WebDAV 接続に成功しました', 'WebDAV connection OK')
+                        : res.error || tr('接続に失敗しました', 'Connection failed')
                     );
                   } finally {
                     setWebdavBusy(false);
@@ -876,7 +876,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 className="wf-press h-8 px-3 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[11.5px] font-medium text-[var(--wf-ink)] disabled:opacity-40"
               >
-                {tr('测试连接', 'Test')}
+                {tr('接続テスト', 'Test')}
               </button>
               <button
                 type="button"
@@ -890,8 +890,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     const res = await window.museDesk.pushWebDavSync();
                     setWebdavStatusMsg(
                       res.ok
-                        ? tr('已加密并上传至 WebDAV 云端', 'Encrypted & pushed to WebDAV')
-                        : res.error || tr('上传同步失败', 'Push failed')
+                        ? tr('暗号化して WebDAV へアップロードしました', 'Encrypted & pushed to WebDAV')
+                        : res.error || tr('アップロード同期に失敗しました', 'Push failed')
                     );
                   } finally {
                     setWebdavBusy(false);
@@ -899,7 +899,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 className="wf-press h-8 px-3.5 rounded-full bg-[var(--wf-accent)] hover:bg-[var(--wf-accent-hover)] text-[11.5px] font-medium text-[var(--wf-page)] disabled:opacity-40"
               >
-                {tr('保存并上传同步', 'Save & Push')}
+                {tr('保存してアップロード', 'Save & Push')}
               </button>
               <button
                 type="button"
@@ -914,10 +914,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     setWebdavStatusMsg(
                       res.ok
                         ? tr(
-                            `拉取合并完成：${res.accountsMerged ?? 0} 个账号 · ${res.extensionsMerged ?? 0} 项技能/MCP · ${res.cardsMerged ?? 0} 张记忆卡`,
+                            `クラウドから統合完了：${res.accountsMerged ?? 0} アカウント・${res.extensionsMerged ?? 0} スキル/MCP・${res.cardsMerged ?? 0} カード`,
                             `Merged: ${res.accountsMerged ?? 0} account(s), ${res.extensionsMerged ?? 0} skill/MCP, ${res.cardsMerged ?? 0} card(s)`
                           )
-                        : res.error || tr('拉取失败', 'Pull failed')
+                        : res.error || tr('取得に失敗しました', 'Pull failed')
                     );
                   } finally {
                     setWebdavBusy(false);
@@ -925,7 +925,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 className="wf-press h-8 px-3.5 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[11.5px] font-medium text-[var(--wf-ink)] disabled:opacity-40"
               >
-                {tr('从云端拉取合并', 'Pull & Merge')}
+                {tr('クラウドから取得・統合', 'Pull & Merge')}
               </button>
             </div>
 
@@ -937,7 +937,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Backup */}
           <section className="space-y-2.5 pt-4 border-t border-[var(--wf-hairline)]">
             <h3 className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--wf-accent)]">
-              {tr('配置备份与整机迁移', 'Backup & Migration')}
+              {tr('設定バックアップと環境移行', 'Backup & Migration')}
             </h3>
             <div className="flex items-center gap-2">
               <button
@@ -946,7 +946,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="wf-press flex-1 h-9 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[12px] font-medium text-[var(--wf-ink)] flex items-center justify-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {tr('导出配置 JSON', 'Export Config JSON')}
+                {tr('設定 JSON をエクスポート', 'Export Config JSON')}
               </button>
               <button
                 type="button"
@@ -954,7 +954,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="wf-press flex-1 h-9 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[12px] font-medium text-[var(--wf-ink)] flex items-center justify-center gap-1.5"
               >
                 <Upload className="w-3.5 h-3.5" />
-                {tr('导入配置 JSON', 'Import Config JSON')}
+                {tr('設定 JSON をインポート', 'Import Config JSON')}
               </button>
               <input
                 ref={fileInputRef}
@@ -971,14 +971,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   const res = await window.museDesk.backupEnvironment();
                   if (res.ok)
                     setFeedback(
-                      tr(`完整环境已备份至 ${res.path}`, `Environment backed up to ${res.path}`)
+                      tr(`フル環境バックアップを保存しました：${res.path}`, `Environment backed up to ${res.path}`)
                     );
                   else if (res.error) setFeedback(res.error);
                 }}
                 className="wf-press flex-1 h-9 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[12px] font-medium text-[var(--wf-ink)] flex items-center justify-center gap-1.5"
               >
                 <Archive className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
-                {tr('打包完整环境 (.zip，含登录态)', 'Export Full Archive (.zip)')}
+                {tr('フル環境をエクスポート (.zip・ログイン状態含む)', 'Export Full Archive (.zip)')}
               </button>
               <button
                 type="button"
@@ -989,7 +989,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="wf-press flex-1 h-9 rounded-full bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[12px] font-medium text-[var(--wf-ink)] flex items-center justify-center gap-1.5"
               >
                 <FolderArchive className="w-3.5 h-3.5" />
-                {tr('从 .zip 恢复环境', 'Restore from .zip')}
+                {tr('.zip から環境を復元', 'Restore from .zip')}
               </button>
             </div>
           </section>

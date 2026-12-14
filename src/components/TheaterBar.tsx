@@ -39,39 +39,39 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
   const modePresets: { id: TheaterMode; label: string; promptPrefix: string }[] = [
     {
       id: 'debate',
-      label: tr('正反辩论', 'Debate'),
+      label: tr('ディベート', 'Debate'),
       promptPrefix: tr(
-        '我们来做个趣味辩论，请亮出你的鲜明观点并简洁回应：',
+        '楽しいディベートをしましょう。明確な立場を示して簡潔に意見を述べてください：',
         "Let's have a fun debate. State a clear stance and respond concisely: "
       ),
     },
     {
       id: 'critique',
-      label: tr('互相点评', 'Critique'),
+      label: tr('相互レビュー', 'Critique'),
       promptPrefix: tr(
-        '请用你自己的性格口吻，锐评或补充一下这段观点：',
+        'あなた自身の個性と口調で、この意見を鋭く批評するか発展させてください：',
         'In your own personality and tone, sharply critique or build upon this take: '
       ),
     },
     {
       id: 'story',
-      label: tr('故事接龙', 'Story Relay'),
+      label: tr('リレー小説', 'Story Relay'),
       promptPrefix: tr(
-        '我们来故事接龙！请紧接着下面的剧情往下编一小段（60字内）：',
+        'リレー小説をしましょう！次の展開に続けて短い一節（60文字以内）を書いてください：',
         "Let's do a story relay! Continue directly from the plot below in under 60 words: "
       ),
     },
     {
       id: 'chat',
-      label: tr('自由闲聊', 'Free Chat'),
+      label: tr('フリートーク', 'Free Chat'),
       promptPrefix: '',
     },
   ];
   const noMemoryPrefix = isEn
     ? '[Dual-Muse Theater Mode: casual entertainment only. Do NOT write or modify my long-term memory or personal preferences]\n'
-    : '[以下为双 Muse 趣味互动剧场，仅供娱乐讨论，请勿写入或修改我的长期记忆与个人偏好]\n';
+    : '[以下はデュアル Muse シアターのエンタメ用トークです。私の長期記憶や個人設定には書き込まず変更しないでください]\n';
   const defaultStatus = tr(
-    '建议先点两侧「旁聊 +」再开场，避免混入主聊天',
+    'ヒント：メイン会話に混ざらないよう、先に両側の「サイドチャット」を開くのがおすすめです',
     'Tip: Click "Side Chats" first so theater turns stay out of your main thread'
   );
 
@@ -101,20 +101,20 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         window.museDesk.theaterNewSideChat(secondary.id),
       ]);
       if (ok1 && ok2) {
-        setStatusText(tr('已为两侧开启「旁聊」', 'Opened "Side Chat" on both panes'));
+        setStatusText(tr('両ペインで「サイドチャット」を開きました', 'Opened "Side Chat" on both panes'));
       } else if (ok1 || ok2) {
         const okName = ok1 ? primary.name : secondary.name;
         const failName = ok1 ? secondary.name : primary.name;
         setStatusText(
           tr(
-            `仅「${okName}」开启成功，「${failName}」请手动点击「≡ → 旁聊 +」`,
+            `「${okName}」のみ開始しました。「${failName}」は手動で「≡ → 新しいサイドチャット」をクリックしてください`,
             `Opened on "${okName}", please open "≡ → New Side Chat" manually on "${failName}"`
           )
         );
       } else {
         setStatusText(
           tr(
-            '未检测到旁聊入口，请手动点击两侧顶部「≡ → 旁聊 +」',
+            'サイドチャットのボタンを検出できませんでした。両ペインの上部「≡ → 新しいサイドチャット」を手動で開いてください',
             'Side-chat button not detected; open "≡ → New Side Chat" manually on both panes'
           )
         );
@@ -134,7 +134,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
       if (!reply) {
         setStatusText(
           tr(
-            `未能抓取到「${from.name}」的回复，请先等它回复完成`,
+            `「${from.name}」の返信を取得できませんでした。返信完了までお待ちください`,
             `Could not capture "${from.name}"'s reply yet; wait until it finishes`
           )
         );
@@ -143,15 +143,15 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
       const prefix = noMemoryGuard ? noMemoryPrefix : '';
       const payload = isEn
         ? `${prefix}[From ${from.name}]: ${reply}`
-        : `${prefix}【来自 ${from.name}】：${reply}`;
+        : `${prefix}【送信元：${from.name}】：${reply}`;
       const ok = await window.museDesk.theaterSendText(to.id, payload, true);
       setStatusText(
         ok
           ? tr(
-              `已将「${from.name}」的回复发给「${to.name}」`,
+              `「${from.name}」の返信を転送しました →「${to.name}」`,
               `Relayed "${from.name}"'s reply to "${to.name}"`
             )
-          : tr(`未找到「${to.name}」的输入框`, `Could not find "${to.name}"'s composer`)
+          : tr(`「${to.name}」の入力欄が見つかりません`, `Could not find "${to.name}"'s composer`)
       );
     } finally {
       setBusy(false);
@@ -190,7 +190,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
   const handleStartOpening = async (autoLoop: boolean) => {
     const rawTopic = topic.trim();
     if (!rawTopic) {
-      setStatusText(tr('请先输入一个互动话题', 'Please enter a topic first'));
+      setStatusText(tr('最初にトークテーマを入力してください', 'Please enter a topic first'));
       return;
     }
 
@@ -205,10 +205,10 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         setStatusText(
           ok
             ? tr(
-                `已向左屏「${primary.name}」开场，回复后可点「传给右屏 →」`,
+                `左ペイン「${primary.name}」へ開始メッセージを送信しました。返信後に「右へ転送 →」をクリックできます`,
                 `Opened on left "${primary.name}". Click "To Right →" once it replies`
               )
-            : tr(`未找到「${primary.name}」的输入框`, `Could not find "${primary.name}"'s composer`)
+            : tr(`「${primary.name}」の入力欄が見つかりません`, `Could not find "${primary.name}"'s composer`)
         );
       } finally {
         setBusy(false);
@@ -225,13 +225,13 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
       let listener = secondary;
       let prevReply = await window.museDesk.theaterExtractLastReply(speaker.id);
       setStatusText(
-        tr(`自动剧场：向「${speaker.name}」发送开场…`, `Auto-relay: opening "${speaker.name}"…`)
+        tr(`自動リレー：「${speaker.name}」へ開始メッセージを送信中…`, `Auto-relay: opening "${speaker.name}"…`)
       );
 
       const sent = await window.museDesk.theaterSendText(speaker.id, opener, true);
       if (!sent) {
         setStatusText(
-          tr(`未找到「${speaker.name}」的输入框`, `Could not find "${speaker.name}"'s composer`)
+          tr(`「${speaker.name}」の入力欄が見つかりません`, `Could not find "${speaker.name}"'s composer`)
         );
         return;
       }
@@ -242,7 +242,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         const roundIdx = Math.ceil(step / 2);
         setStatusText(
           tr(
-            `第 ${roundIdx}/${rounds} 轮：等待「${speaker.name}」回复…`,
+            `ラウンド ${roundIdx}/${rounds}：「${speaker.name}」の返信待ち…`,
             `Round ${roundIdx}/${rounds}: waiting for "${speaker.name}"…`
           )
         );
@@ -251,7 +251,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         if (!reply) {
           setStatusText(
             tr(
-              `等待「${speaker.name}」回复超时，已自动暂停`,
+              `「${speaker.name}」の返信がタイムアウトしたため自動一時停止しました`,
               `Timed out waiting for "${speaker.name}", auto-relay paused`
             )
           );
@@ -259,7 +259,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         }
         if (step === totalSteps) {
           setStatusText(
-            tr(`已完成 ${rounds} 轮互动剧场！`, `Completed ${rounds} rounds of Dual-Muse Theater!`)
+            tr(`${rounds} ラウンドのデュアルシアターが完了しました！`, `Completed ${rounds} rounds of Dual-Muse Theater!`)
           );
           break;
         }
@@ -268,10 +268,10 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         const relayTag = noMemoryGuard && step === 1 ? noMemoryPrefix : '';
         const relayMsg = isEn
           ? `${relayTag}[From ${speaker.name}]: ${reply}`
-          : `${relayTag}【来自 ${speaker.name}】：${reply}`;
+          : `${relayTag}【送信元：${speaker.name}】：${reply}`;
         setStatusText(
           tr(
-            `转发「${speaker.name}」→「${listener.name}」…`,
+            `転送中：「${speaker.name}」→「${listener.name}」…`,
             `Relaying "${speaker.name}" → "${listener.name}"…`
           )
         );
@@ -279,7 +279,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         if (!ok) {
           setStatusText(
             tr(
-              `未找到「${listener.name}」输入框，已停止`,
+              `「${listener.name}」の入力欄が見つからないため停止しました`,
               `Could not find "${listener.name}"'s composer, stopped`
             )
           );
@@ -303,7 +303,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--wf-accent)]">
             <Sparkles className="w-3.5 h-3.5" />
-            {tr('双 Muse 互动剧场', 'Dual-Muse Theater')}
+            {tr('デュアル Muse シアター', 'Dual-Muse Theater')}
           </span>
           <div className="flex items-center rounded-full bg-[var(--wf-well)] p-0.5 gap-0.5">
             {modePresets.map((item) => (
@@ -332,20 +332,20 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
               onChange={(e) => setNoMemoryGuard(e.target.checked)}
               className="w-3.5 h-3.5 accent-[var(--wf-accent)]"
             />
-            {tr('免写入长期记忆', 'No-Memory Guard')}
+            {tr('長期記憶への保存を防止', 'No-Memory Guard')}
           </label>
           <button
             type="button"
             disabled={busy || autoRunning}
             onClick={() => void handleOpenSideChats()}
             title={tr(
-              '尝试自动点击两侧的「旁聊 +」开启独立旁聊',
+              '両側のサイドチャットを自動で開きます',
               'Attempt to open isolated side chats on both panes'
             )}
             className="wf-press h-6.5 px-2.5 rounded-full text-[11px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)] inline-flex items-center gap-1 disabled:opacity-40"
           >
             <MessageSquarePlus className="w-3 h-3 text-[var(--wf-accent)]" />
-            {tr('开启旁聊', 'Side Chats')}
+            {tr('サイドチャット', 'Side Chats')}
           </button>
           <button
             type="button"
@@ -370,7 +370,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
             }
           }}
           placeholder={tr(
-            '输入开场话题（如：猫派和狗派谁更胜一筹？）',
+            'テーマを入力（例：猫派と犬派、どちらが勝つ？）',
             'Enter a topic (e.g. Cats vs Dogs: which wins?)'
           )}
           className="flex-1 min-w-[190px] h-7.5 px-3 rounded-full bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] placeholder:text-[var(--wf-tertiary)] outline-none select-text"
@@ -382,7 +382,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
           onClick={() => void handleStartOpening(false)}
           className="wf-press h-7.5 px-3 rounded-full text-[11.5px] font-medium bg-[var(--wf-accent)] text-[var(--wf-page)] hover:bg-[var(--wf-accent-hover)] disabled:opacity-40"
         >
-          {tr('左屏开场', 'Open Left')}
+          {tr('左から開始', 'Open Left')}
         </button>
 
         <div className="flex items-center gap-1 rounded-full bg-[var(--wf-well)] p-0.5">
@@ -391,12 +391,12 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
             disabled={busy || autoRunning}
             onClick={() => void handleRelayOnce('left-to-right')}
             title={tr(
-              `抓取「${primary.name}」最后一条回复直接发给「${secondary.name}」`,
+              `「${primary.name}」の最新返信を取得して転送：「${secondary.name}」`,
               `Relay "${primary.name}"'s last reply to "${secondary.name}"`
             )}
             className="wf-press h-6.5 px-2.5 rounded-full text-[11px] font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-page)] inline-flex items-center gap-1 disabled:opacity-40"
           >
-            {tr('传给右屏', 'To Right')}
+            {tr('右へ転送', 'To Right')}
             <ArrowRight className="w-3 h-3 text-[var(--wf-accent)]" />
           </button>
           <button
@@ -404,13 +404,13 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
             disabled={busy || autoRunning}
             onClick={() => void handleRelayOnce('right-to-left')}
             title={tr(
-              `抓取「${secondary.name}」最后一条回复直接发给「${primary.name}」`,
+              `「${secondary.name}」の最新返信を取得して転送：「${primary.name}」`,
               `Relay "${secondary.name}"'s last reply to "${primary.name}"`
             )}
             className="wf-press h-6.5 px-2.5 rounded-full text-[11px] font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-page)] inline-flex items-center gap-1 disabled:opacity-40"
           >
             <ArrowLeft className="w-3 h-3 text-[#C8641E]" />
-            {tr('传给左屏', 'To Left')}
+            {tr('左へ転送', 'To Left')}
           </button>
         </div>
 
@@ -421,9 +421,9 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
             onChange={(e) => setRounds(Number(e.target.value))}
             className="h-7 px-2 rounded-full bg-[var(--wf-well)] text-[11px] text-[var(--wf-ink)] outline-none"
           >
-            <option value={2}>{tr('2 轮', '2 Rounds')}</option>
-            <option value={3}>{tr('3 轮', '3 Rounds')}</option>
-            <option value={5}>{tr('5 轮', '5 Rounds')}</option>
+            <option value={2}>{tr('2 ラウンド', '2 Rounds')}</option>
+            <option value={3}>{tr('3 ラウンド', '3 Rounds')}</option>
+            <option value={5}>{tr('5 ラウンド', '5 Rounds')}</option>
           </select>
 
           {autoRunning ? (
@@ -432,7 +432,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
               onClick={() => {
                 stopRef.current = true;
                 setAutoRunning(false);
-                setStatusText(tr('已手动停止自动接力', 'Auto-relay stopped manually'));
+                setStatusText(tr('自動リレーを手動で停止しました', 'Auto-relay stopped manually'));
               }}
               className="wf-press h-7.5 px-3 rounded-full text-[11.5px] font-medium bg-[var(--wf-flag)] text-white inline-flex items-center gap-1"
             >
@@ -447,7 +447,7 @@ export const TheaterBar: React.FC<TheaterBarProps> = ({
               className="wf-press h-7.5 px-3 rounded-full text-[11.5px] font-medium bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)] inline-flex items-center gap-1 disabled:opacity-40"
             >
               <Play className="w-3 h-3 text-[var(--wf-accent)]" />
-              {tr('自动接力', 'Auto Relay')}
+              {tr('自動リレー', 'Auto Relay')}
             </button>
           )}
         </div>

@@ -864,10 +864,10 @@ export class ViewManager {
     const sourceAcct = this.store.getAccount(req.sourceAccountId);
     const targetAcct = this.store.getAccount(req.targetAccountId);
     if (!sourceAcct || !targetAcct) {
-      return { ok: false, error: t('源账号或目标账号不存在', 'Source or target account not found') };
+      return { ok: false, error: t('引き継ぎ元または引き継ぎ先のアカウントが見つかりません', 'Source or target account not found') };
     }
     if (!req.text.trim()) {
-      return { ok: false, error: t('接力内容不能为空', 'Handoff text cannot be empty') };
+      return { ok: false, error: t('引き継ぎ内容を入力してください', 'Handoff text cannot be empty') };
     }
 
     this.overlayVisible = false;
@@ -876,7 +876,7 @@ export class ViewManager {
 
     const targetTab = this.getActiveTab(req.targetAccountId);
     if (!targetTab || targetTab.view.webContents.isDestroyed()) {
-      return { ok: false, error: t('目标账号页面尚未就绪', 'Target account page is not ready') };
+      return { ok: false, error: t('引き継ぎ先アカウントのページがまだ準備できていません', 'Target account page is not ready') };
     }
 
     const wc = targetTab.view.webContents;
@@ -887,7 +887,7 @@ export class ViewManager {
       return {
         ok: false,
         error: t(
-          `「${targetAcct.name}」输入框加载超时，请确认已登录并处于对话页`,
+          `「${targetAcct.name}」の入力欄の読み込みがタイムアウトしました。ログイン済みでチャット画面が開いているか確認してください`,
           `Composer timed out in "${targetAcct.name}". Ensure it is signed in on a chat page.`
         ),
       };
@@ -904,7 +904,7 @@ export class ViewManager {
       return {
         ok: false,
         error: t(
-          `未能在「${targetAcct.name}」中写入接力消息`,
+          `「${targetAcct.name}」へ引き継ぎメッセージを入力できませんでした`,
           `Failed to inject handoff message into "${targetAcct.name}"`
         ),
       };
@@ -961,7 +961,7 @@ export class ViewManager {
     for (const id of uniqueIds) {
       const acct = this.store.getAccount(id);
       if (!acct) {
-        results.push({ accountId: id, ok: false, error: t('账号不存在', 'Account not found') });
+        results.push({ accountId: id, ok: false, error: t('アカウントが見つかりません', 'Account not found') });
         continue;
       }
 
@@ -971,7 +971,7 @@ export class ViewManager {
       this.enforceMaxActiveAccounts(protectedSet);
 
       if (tab.view.webContents.isDestroyed()) {
-        results.push({ accountId: id, ok: false, error: t('视图已销毁', 'View destroyed') });
+        results.push({ accountId: id, ok: false, error: t('ビューが破棄されています', 'View destroyed') });
         continue;
       }
 
@@ -998,7 +998,7 @@ export class ViewManager {
         results.push({
           accountId: id,
           ok: false,
-          error: t('页面输入框未就绪', 'Composer not ready'),
+          error: t('ページの入力欄がまだ準備できていません', 'Composer not ready'),
         });
         continue;
       }
@@ -1014,7 +1014,7 @@ export class ViewManager {
       results.push({
         accountId: id,
         ok,
-        error: ok ? undefined : t('发送失败（未找到输入框）', 'Send failed (composer missing)'),
+        error: ok ? undefined : t('送信に失敗しました（入力欄が見つかりません）', 'Send failed (composer missing)'),
       });
 
       await new Promise((r) => setTimeout(r, 150));
@@ -1051,7 +1051,7 @@ export class ViewManager {
     const card = this.store.getContextCard(cardId);
     const acct = this.store.getAccount(accountId);
     if (!card || !acct) {
-      return { ok: false, error: t('记忆卡或目标账号不存在', 'Card or account not found') };
+      return { ok: false, error: t('カードまたは対象アカウントが見つかりません', 'Card or account not found') };
     }
     this.overlayVisible = false;
     await this.activateAccount(accountId);
@@ -1059,13 +1059,13 @@ export class ViewManager {
 
     const tab = this.getActiveTab(accountId);
     if (!tab || tab.view.webContents.isDestroyed()) {
-      return { ok: false, error: t('目标账号尚未就绪', 'Target account not ready') };
+      return { ok: false, error: t('対象アカウントがまだ準備できていません', 'Target account not ready') };
     }
     const wc = tab.view.webContents;
     wc.setBackgroundThrottling(false);
     const ready = await waitForComposerReady(wc, 12_000);
     if (!ready) {
-      return { ok: false, error: t('未找到目标账号输入框', 'Composer not ready') };
+      return { ok: false, error: t('対象アカウントの入力欄が見つかりません', 'Composer not ready') };
     }
     const ok = await injectMessageUniversal(wc, card.content, autoSend, true);
     if (ok && autoSend) {
@@ -1075,7 +1075,7 @@ export class ViewManager {
     }
     return {
       ok,
-      error: ok ? undefined : t('写入记忆卡内容失败', 'Failed to inject context card'),
+      error: ok ? undefined : t('コンテキストカードの入力に失敗しました', 'Failed to inject context card'),
     };
   }
 
@@ -1088,14 +1088,14 @@ export class ViewManager {
     const cleanText = req.text.trim();
     const hasShot = Boolean(req.includeScreenshot && screenshot && !screenshot.isEmpty());
     if (!cleanText && !hasShot) {
-      return { ok: false, error: t('请输入问题或附带截图', 'Enter text or attach screenshot') };
+      return { ok: false, error: t('テキストを入力するかスクリーンショットを添付してください', 'Enter text or attach screenshot') };
     }
 
     const uniqueIds = Array.from(new Set(req.accountIds)).filter((id) =>
       Boolean(this.store.getAccount(id))
     );
     if (uniqueIds.length === 0) {
-      return { ok: false, error: t('请选择至少一个账号', 'Select at least one account') };
+      return { ok: false, error: t('少なくとも 1 つのアカウントを選択してください', 'Select at least one account') };
     }
 
     if ((hasShot || req.focusMainWindow) && !this.mainWindow.isDestroyed()) {
@@ -1168,7 +1168,7 @@ export class ViewManager {
       ok: anyOk,
       error: anyOk
         ? undefined
-        : t('未能发送到目标账号，请确认已登录并处于对话页', 'Failed to send to target account(s)'),
+        : t('対象アカウントへ送信できませんでした。ログイン済みでチャット画面が開いているか確認してください', 'Failed to send to target account(s)'),
     };
   }
 
@@ -1229,7 +1229,7 @@ export class ViewManager {
       return {
         ok: false,
         imported: 0,
-        error: t('目标账号尚未加载或已休眠', 'Target account is sleeping or not loaded'),
+        error: t('対象アカウントは休止中または未読み込みです', 'Target account is sleeping or not loaded'),
       };
     }
     const reply = await extractLastAssistantReply(tab.view.webContents, 12000);
@@ -1238,7 +1238,7 @@ export class ViewManager {
         ok: false,
         imported: 0,
         error: t(
-          '未抓取到盘点回复，请确认 Muse 已回复完成',
+          '棚卸しの返信を取得できませんでした。Muse の返信完了を確認してください',
           'Could not capture audit reply. Wait for the assistant to finish responding.'
         ),
       };
@@ -1249,7 +1249,7 @@ export class ViewManager {
         ok: false,
         imported: 0,
         error: t(
-          '回复中未解析到有效的 Skill 或 MCP JSON 数据',
+          '返信から有効な Skill または MCP の JSON データが見つかりませんでした',
           'No valid Skill or MCP JSON entries found in the reply'
         ),
       };
@@ -1266,13 +1266,13 @@ export class ViewManager {
     const lang = this.getResolvedLanguage();
     const t = (zh: string, en: string) => tr(lang, zh, en);
     const ext = this.store.getExtension(extensionId);
-    if (!ext) return { ok: false, error: t('未找到该扩展记录', 'Extension item not found') };
+    if (!ext) return { ok: false, error: t('拡張機能の項目が見つかりません', 'Extension item not found') };
     if (!this.getActiveTab(targetAccountId)) {
       await this.activateAccount(targetAccountId);
     }
     const tab = this.getActiveTab(targetAccountId);
     if (!tab || tab.view.webContents.isDestroyed()) {
-      return { ok: false, error: t('目标账号窗口未就绪', 'Target account window is not ready') };
+      return { ok: false, error: t('対象アカウントのウィンドウがまだ準備できていません', 'Target account window is not ready') };
     }
     const ok = await injectTheaterMessage(
       tab.view.webContents,
@@ -1283,7 +1283,7 @@ export class ViewManager {
       return {
         ok: false,
         error: t(
-          '未找到目标账号输入框，请先切到对话界面',
+          '対象アカウントの入力欄が見つかりません。先にチャット画面へ切り替えてください',
           'Chat composer not found in target account. Open a chat view first.'
         ),
       };
@@ -1313,7 +1313,7 @@ export class ViewManager {
         ok: false,
         count: 0,
         error: t(
-          '该账号已包含当前列表全部项目',
+          'このアカウントには現在のリストの項目がすべて含まれています',
           'This account already has all items in the current filter'
         ),
       };
@@ -1327,7 +1327,7 @@ export class ViewManager {
       return {
         ok: false,
         count: 0,
-        error: t('目标账号窗口未就绪', 'Target account window is not ready'),
+        error: t('対象アカウントのウィンドウがまだ準備できていません', 'Target account window is not ready'),
       };
     }
 
@@ -1341,7 +1341,7 @@ export class ViewManager {
         ok: false,
         count: 0,
         error: t(
-          '未找到目标账号输入框，请先切到对话界面',
+          '対象アカウントの入力欄が見つかりません。先にチャット画面へ切り替えてください',
           'Chat composer not found in target account. Open a chat view first.'
         ),
       };
@@ -1931,10 +1931,10 @@ export class ViewManager {
                 !acct.muted
               ) {
                 const n = new Notification({
-                  title: tr(lang, `${acct.name} 已完成回复`, `${acct.name} finished replying`),
+                  title: tr(lang, `${acct.name} の返信が完了しました`, `${acct.name} finished replying`),
                   body:
                     evalRes.preview ||
-                    tr(lang, '点击查看最新回复', 'Click to view the latest reply'),
+                    tr(lang, 'クリックして最新の返信を表示', 'Click to view the latest reply'),
                 });
                 n.on('click', () => {
                   if (!this.mainWindow.isDestroyed()) {
@@ -2015,10 +2015,10 @@ export class ViewManager {
         if (Notification.isSupported()) {
           const lang = this.getResolvedLanguage();
           const n = new Notification({
-            title: tr(lang, 'MuseDesk 额度恢复提醒', 'MuseDesk Cooldown Ended'),
+            title: tr(lang, 'MuseDesk クールダウン終了', 'MuseDesk Cooldown Ended'),
             body: tr(
               lang,
-              `「${acct.name}」冷却倒计时已结束，点击切换回该账号`,
+              `「${acct.name}」のクールダウンが終了しました。クリックしてアカウントを切り替えます`,
               `Cooldown timer for "${acct.name}" has finished. Click to switch back.`
             ),
           });
@@ -2049,7 +2049,7 @@ export class ViewManager {
     } else {
       this.store.updateAccount(accountId, {
         cooldownUntil: Date.now() + minutes * 60_000,
-        cooldownLabel: label ?? `${minutes} 分钟`,
+        cooldownLabel: label ?? `${minutes} 分`,
       });
     }
     this.emitSnapshot();

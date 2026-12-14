@@ -51,14 +51,14 @@ export const TabStrip: React.FC<TabStripProps> = ({
                 }}
               />
             )}
-            <span className="truncate flex-1">{tab.title || tr('新标签页', 'New Tab')}</span>
+            <span className="truncate flex-1">{tab.title || tr('新しいタブ', 'New Tab')}</span>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onCloseTab(accountId, tab.id);
               }}
-              title={tr('关闭标签页 (Ctrl+W)', 'Close Tab')}
+              title={tr('タブを閉じる (Ctrl+W)', 'Close Tab')}
               className="w-4 h-4 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 text-[var(--wf-tertiary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-well)] transition-opacity"
             >
               <X className="w-3 h-3" />
@@ -70,7 +70,7 @@ export const TabStrip: React.FC<TabStripProps> = ({
       <button
         type="button"
         onClick={() => onCreateTab(accountId)}
-        title={tr('新建子标签页 (Ctrl+T)', 'New Sub-Tab')}
+        title={tr('新規サブタブ (Ctrl+T)', 'New Sub-Tab')}
         className="w-6.5 h-6.5 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)] shrink-0 transition-colors"
       >
         <Plus className="w-3.5 h-3.5" />

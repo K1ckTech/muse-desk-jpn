@@ -104,7 +104,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const items = useMemo<CommandItem[]>(() => {
     const accountItems: CommandItem[] = accounts.map((acct, i) => ({
       id: `switch-${acct.id}`,
-      label: tr(`切换到 ${acct.name}`, `Switch to ${acct.name}`),
+      label: tr(`切り替え：${acct.name}`, `Switch to ${acct.name}`),
       sublabel: acct.note || acct.url,
       badge: i < 9 ? `${modKey}${i + 1}` : undefined,
       colorHex: (EDITORIAL_SWATCHES[acct.color] ?? EDITORIAL_SWATCHES.sage).hex,
@@ -115,10 +115,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       accounts.length > 1
         ? accounts.map((acct) => ({
             id: `split-${acct.id}`,
-            label: tr(`在右侧分屏打开 ${acct.name}`, `Open ${acct.name} in Right Split`),
+            label: tr(`右分割で開く：${acct.name}`, `Open ${acct.name} in Right Split`),
             sublabel: split.enabled
-              ? tr('替换当前右侧分屏账号', 'Replace current right split pane')
-              : tr('与当前账号并排对比', 'Compare side-by-side'),
+              ? tr('現在の右分割アカウントを置き換え', 'Replace current right split pane')
+              : tr('現在のアカウントと並べて比較', 'Compare side-by-side'),
             icon: <Columns2 className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
             run: () => onOpenInSplit(acct.id),
           }))
@@ -129,14 +129,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         ? [
             {
               id: 'action-new-tab',
-              label: tr('为当前账号新建子标签页', 'New Sub-Tab in Current Account'),
+              label: tr('現在のアカウントで新規サブタブを開く', 'New Sub-Tab in Current Account'),
               badge: `${modKey}T`,
               icon: <Plus className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
               run: onCreateTab,
             },
             {
               id: 'action-popout',
-              label: tr('在独立窗口中弹出当前账号（副屏）', 'Pop Out Current Account'),
+              label: tr('現在のアカウントを独立ウィンドウで開く（サブ画面）', 'Pop Out Current Account'),
               icon: <ExternalLink className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
               run: onPopOutFocused,
             },
@@ -144,14 +144,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         : []),
       {
         id: 'action-add',
-        label: tr('添加新的 Muse 账号', 'Add New Account'),
+        label: tr('新しい Muse アカウントを追加', 'Add New Account'),
         badge: `${modKey}N`,
         icon: <Plus className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: onAddAccount,
       },
       {
         id: 'action-mini',
-        label: tr('切换桌面迷你伴侣小窗', 'Toggle Mini Companion Window'),
+        label: tr('ミニコンパニオンウィンドウを切り替え', 'Toggle Mini Companion Window'),
         badge: `${modKey}M`,
         icon: <Minimize2 className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: onToggleMiniMode,
@@ -160,7 +160,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         ? [
             {
               id: 'action-broadcast',
-              label: tr('同题群发 / 多 AI 并排对比', 'Prompt Broadcast / Multi-AI Compare'),
+              label: tr('一斉送信 / マルチ AI 比較', 'Prompt Broadcast / Multi-AI Compare'),
               badge: `${modKey}Shift+B`,
               icon: <Radio className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
               run: onToggleBroadcast,
@@ -169,7 +169,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               ? [
                   {
                     id: 'action-handoff',
-                    label: tr('带上下文接力切号', 'Context Handoff to Another Account'),
+                    label: tr('コンテキスト引き継ぎ切替', 'Context Handoff to Another Account'),
                     badge: `${modKey}Shift+H`,
                     icon: <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
                     run: onOpenHandoff,
@@ -180,39 +180,39 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         : []),
       {
         id: 'action-tasks',
-        label: tr('查看多号预定任务看板', 'Open Scheduled Tasks Digest'),
+        label: tr('スケジュールタスク一覧を開く', 'Open Scheduled Tasks Digest'),
         icon: <CalendarClock className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
         run: onOpenTasks,
       },
       {
         id: 'action-extensions',
-        label: tr('打开技能 & MCP 共享中心', 'Open Shared Skills & MCP Hub'),
+        label: tr('スキル & MCP 共有ハブを開く', 'Open Shared Skills & MCP Hub'),
         icon: <Blocks className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: onOpenExtensions,
       },
       {
         id: 'action-context-cards',
-        label: tr('打开共享背景 & 人设记忆卡', 'Open Shared Context Cards'),
+        label: tr('共有コンテキストカードを開く', 'Open Shared Context Cards'),
         icon: <BookUser className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: onOpenContextCards,
       },
       {
         id: 'action-quick-ask',
-        label: tr('打开悬浮速问条 (Quick Ask)', 'Open Global Quick Ask Spotlight'),
+        label: tr('クイック質問バー (Quick Ask) を開く', 'Open Global Quick Ask Spotlight'),
         icon: <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: () => void window.museDesk.openQuickAsk(),
       },
       {
         id: 'action-snip',
-        label: tr('框选截屏直贴 Muse', 'Capture Screen Region to Muse'),
+        label: tr('画面範囲キャプチャを Muse へ送信', 'Capture Screen Region to Muse'),
         icon: <Camera className="w-3.5 h-3.5 text-[var(--wf-accent)]" />,
         run: () => void window.museDesk.startRegionScreenshot(),
       },
       {
         id: 'action-top',
         label: isAlwaysOnTop
-          ? tr('取消窗口置顶', 'Unpin Always on Top')
-          : tr('将 MuseDesk 窗口置顶', 'Keep Window Always on Top'),
+          ? tr('ウィンドウの最前面固定を解除', 'Unpin Always on Top')
+          : tr('MuseDesk ウィンドウを常に最前面に表示', 'Keep Window Always on Top'),
         icon: <Pin className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
         run: onToggleAlwaysOnTop,
       },
@@ -220,7 +220,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         ? [
             {
               id: 'action-lock',
-              label: tr('立即锁定应用', 'Lock App'),
+              label: tr('今すぐアプリをロック', 'Lock App'),
               badge: `${modKey}L`,
               icon: <Lock className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
               run: onLockApp,
@@ -229,14 +229,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         : []),
       {
         id: 'action-hibernate',
-        label: tr('休眠所有后台账号（释放内存）', 'Hibernate Inactive Accounts (Save RAM)'),
+        label: tr('すべてのバックグラウンドアカウントを休止（メモリ解放）', 'Hibernate Inactive Accounts (Save RAM)'),
         icon: <MoonStar className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
         run: onHibernateInactive,
       },
       {
         id: 'action-theme',
         label: tr(
-          '切换浅色纸感 / 深色浓缩 / 跟随系统主题',
+          'テーマ切替（ライト / ダーク / システム）',
           'Cycle Light / Dark / System Theme'
         ),
         icon: <SunMoon className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
@@ -244,16 +244,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'action-settings',
-        label: tr('打开 MuseDesk 设置', 'Open Preferences'),
+        label: tr('MuseDesk 設定を開く', 'Open Preferences'),
         badge: `${modKey},`,
         icon: <Settings className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
         run: onOpenSettings,
       },
       {
         id: 'action-check-updates',
-        label: tr('检查软件更新', 'Check for Updates'),
+        label: tr('ソフトウェアの更新を確認', 'Check for Updates'),
         sublabel: tr(
-          '从 GitHub Releases 检查 MuseDesk 新版本',
+          'GitHub Releases で MuseDesk の新しいバージョンを確認',
           'Check GitHub Releases for a newer version'
         ),
         icon: <RefreshCw className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />,
@@ -342,7 +342,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onClose();
               }
             }}
-            placeholder={tr('快速切号、分屏或执行操作…', 'Switch account, split view, or run action…')}
+            placeholder={tr('アカウント切替、分割表示、コマンドを実行…', 'Switch account, split view, or run action…')}
             className="flex-1 bg-transparent text-[13px] text-[var(--wf-ink)] placeholder:text-[var(--wf-tertiary)] outline-none select-text"
           />
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--wf-chip)] text-[var(--wf-secondary)]">
@@ -353,7 +353,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="max-h-[330px] overflow-y-auto p-1.5">
           {items.length === 0 ? (
             <div className="py-8 text-center text-[12.5px] text-[var(--wf-tertiary)]">
-              {tr('没有匹配的命令或账号', 'No matching commands or accounts')}
+              {tr('一致するコマンドまたはアカウントがありません', 'No matching commands or accounts')}
             </div>
           ) : (
             items.map((item, idx) => (

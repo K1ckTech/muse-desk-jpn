@@ -1,18 +1,18 @@
 # MuseDesk Changelog
 
 ## v1.6.6
-### 中文
-- **底层性能与流畅度全面优化**：
-  - 修复前端 `ResizeObserver` 随 `runtime` 频繁重建并反复触发主进程 `setBounds` 的性能消耗；主进程新增视图 bounds / 显隐 / 降频脏检查缓存
-  - 配置写入升级为 `350ms` 防抖异步原子落盘（退出时同步 flush），移除 `getSnapshot()` 中重复调用系统密钥库解密 (`safeStorage`) 的开销
-  - 分屏分割条改用 `requestAnimationFrame` 节流渲染（松手后落盘），快照推送合帧合并并仅在托盘关联字段变更时重建原生托盘菜单
-  - 优化后台静默状态与内存轮询策略：窗口隐藏/最小化时暂停内存采集，空闲后台账号轮询降频至 `12.5s`，已同步完头像与名称的账号资料巡检自动退避
-  - 对浮窗 (`#quick-ask` / `#snip-overlay`) 与低频重型弹窗实施前端懒加载分包 (`React.lazy`)，并加速弹窗背景毛玻璃抓图开启响应
-- **基础桌面体验细节与修复**：
-  - 修复 **Quick Ask** 速问浮窗在「跟随系统 + 系统深色模式」下错显示为浅色主题的问题
-  - 切号及关闭弹窗后自动将键盘焦点还给右侧 AI 页面，支持直接打字与滚轮；所有设置与功能弹窗统一支持按 `Esc` 快捷关闭
-  - 启动时自动校验并修正多显示器坐标越界（拔掉外接屏不再导致主窗口落在屏幕外）；深色模式下为子页面视图匹配深色底色消除唤醒白闪
-  - macOS 上悬浮速问与框选截屏遮罩支持直接覆在全屏应用之上唤醒
+### 日本語
+- **パフォーマンスと操作レスポンスの全面最適化**：
+  - `runtime` 更新に伴うフロントエンド `ResizeObserver` の頻繁な再生成とメインプロセス `setBounds` の重複呼び出しを解消し、メインプロセスにビューの bounds / 表示状態 / スロットリングの差分チェックキャッシュを追加
+  - 設定の保存処理を `350ms` デバウンス付き非同期アトミック書き込みへアップグレード（終了時は同期フラッシュ）し、`getSnapshot()` 内での OS キーチェーン復号 (`safeStorage`) の重複呼び出しを排除
+  - 分割バーのドラッグを `requestAnimationFrame` でスロットリング（ドロップ時に永続化）、スナップショット通知のバッチ統合、およびトレイ関連フィールド変更時のみのネイティブトレイメニュー再構築を実施
+  - バックグラウンド状態とメモリ監視のポーリング戦略を最適化：非表示・最小化中はメモリ取得を停止し、アイドル中バックグラウンドアカウントの巡回間隔を `12.5s` に延長、アバター・名前同期済みアカウントのプロフィール巡回頻度を自動バックオフ
+  - フローティングウィンドウ (`#quick-ask` / `#snip-overlay`) と重量級モーダルを `React.lazy` で遅延読み込み・コード分割し、モーダル背景ぼかしキャプチャの待ち時間を短縮
+- **デスクトップ体験のブラッシュアップと修正**：
+  - **Quick Ask** ウィンドウが「システムに従う + OS ダークモード」環境でライトテーマとして表示される不具合を修正
+  - アカウント切替後やモーダル終了後にキーボードフォーカスを自動で右側の AI ページへ戻すように改善し、全設定・機能モーダルで `Esc` による終了に統一対応
+  - 起動時にマルチモニターの座標範囲外を自動検証・補正（外部ディスプレイ切断後にウィンドウが画面外へ出る問題を解消）し、ダークモード時の子ビュー背景色を合わせて起動時の白フラッシュを防止
+  - macOS でクイック質問バーと範囲キャプチャオーバーレイをフルスクリーンアプリ上にも直接表示できるよう改善
 
 ### English
 - **Performance & Responsiveness Pass**:
@@ -28,11 +28,11 @@
   - Allows Quick Ask & Snip overlays to appear cleanly over full-screen Spaces on macOS
 
 ## v1.6.5
-### 中文
-- 新增 **全局悬浮速问条 (`Alt+Shift+Q`) & 区域截屏直贴 (`Alt+Shift+S`)**：任意界面按下热键随时唤出透明浮窗多选账号提问，或直接全屏框选截图（支持 HiDPI 高分屏准确裁剪），松手后自动附带截图直贴至 Muse / AI 输入框，三个全局快捷键均可在「设置」自定义
-- 新增 **AES-256-GCM 端到端加密云同步 (WebDAV)**：本地 `scrypt` + `aes-256-gcm` 加密同步账号列表、工作区分组、技能 & MCP 库、记忆卡及可迁移设置（兼容坚果云 / Nextcloud 等，本地凭证受 `safeStorage` 保护，不上传登录 Cookie 与本地 PIN）
-- 新增 **侧边栏工作区分组 & 共享背景 / 人设记忆卡**：支持为账号设置工作区分组（默认提供无 / 工作 / 创作 / 私人）并在侧边栏按组筛选与一键组休眠；新增「记忆卡」弹窗（内置常用模板），一键向任意账号填入或发送个人背景、项目上下文与输出风格
-- 升级 **主流网页 AI & Personal Agent 可编辑网址下拉预设**：添加 / 编辑账号网址框支持下拉选择与关键词实时筛选，内置 23 个国内外主流站点（Muse AI、ChatGPT、Gemini、Google AI Studio、Claude、Grok、NotebookLM、DeepSeek、豆包、通义千问 / Qwen、Kimi、腾讯元宝、智谱清言、文心一言、Manus、Genspark、Coze、Perplexity、Poe、MiniMax Agent 等），并可随时自由输入自定义网址
+### 日本語
+- **グローバルクイック質問バー (`Alt+Shift+Q`) & 画面範囲キャプチャ送信 (`Alt+Shift+S`)** を追加：どの画面からでもホットキーで透明なフローティング質問バーや HiDPI 対応の画面範囲キャプチャを呼び出し、選択した Muse / AI の入力欄へ自動でスクリーンショットを貼り付け可能（3 つのグローバルショートカットは「設定」でカスタマイズ可）
+- **AES-256-GCM エンドツーエンド暗号化クラウド同期 (WebDAV)** を追加：ローカルで `scrypt` + `aes-256-gcm` 暗号化し、アカウント一覧・ワークスペースグループ・スキル & MCP ハブ・コンテキストカード・移行可能な設定を同期（Jianguoyun / Nextcloud 等に対応、ローカル認証情報は `safeStorage` で保護し、ログイン Cookie と PIN はアップロードしません）
+- **サイドバーのワークスペースグループ & 共有コンテキストカード** を追加：アカウントのグループ分け（初期候補：なし / 仕事 / 創作 / プライベート）と絞り込み・グループ一括休止に対応。さらにテンプレート付きの「コンテキストカード」モーダルを追加し、自己紹介・プロジェクト背景・出力スタイルをワンクリックで入力または送信可能
+- **主要 Web AI & パーソナルエージェントの編集可能 URL プリセットドロップダウン** を強化：アカウント追加・編集時の URL 入力欄でキーワード検索付きドロップダウンに対応し、23 の主要サイト（Muse AI、ChatGPT、Gemini、Google AI Studio、Claude、Grok、NotebookLM、DeepSeek、Doubao、Tongyi Qianwen / Qwen、Kimi、Tencent Yuanbao、Zhipu Qingyan、ERNIE Bot、Manus、Genspark、Coze、Perplexity、Poe、MiniMax Agent 等）を内蔵。任意のカスタム URL も直接入力可能
 
 ### English
 - Added **Global Quick Ask Spotlight (`Alt+Shift+Q`) & Region Screenshot-to-Muse (`Alt+Shift+S`)**: Trigger a transparent floating Quick Ask bar or HiDPI-aware screen region snip from anywhere to paste cropped screenshots straight into selected Muse / AI composers (all global shortcuts customizable in Settings)
@@ -41,10 +41,10 @@
 - Upgraded **Account URL Editable Presets Combobox**: Categorized, searchable URL dropdown featuring 23 popular Global/China web AI & Personal Agent presets (Muse AI, ChatGPT, Gemini, Google AI Studio, Claude, Grok, DeepSeek, Doubao, Tongyi / Qwen, Kimi, Manus, Genspark, Coze, Perplexity, etc.) plus direct custom URL input
 
 ## v1.6.0
-### 中文
-- 新增 **带上下文接力切号（Context Handoff · `Ctrl+Shift+H`）**：自动提取当前账号最近对话上下文，智能推荐非冷却目标账号，支持编辑接力内容、一键新开 Muse 旁聊、顺便标记原账号冷却计时，支持「切换并填入输入框」或「切换并直接发送」
-- 新增 **同题群发 / 多 AI 并排对比（Prompt Broadcast · `Ctrl+Shift+B`）**：一次输入顺序安全群发至多个勾选账号（兼容 Muse AI、Gemini、DeepSeek、ChatGPT、豆包、Kimi 等），支持自动双屏并排对比、可选新开旁聊与逐账号发送状态回显
-- 新增 **后台生成状态监测与回复完成桌面通知**：零重排轻量监测各账号回复进度，侧边栏与分屏栏实时展示橙色呼吸灯与「回复中…」状态，生成期间自动防休眠与后台保活，回复完成后在后台或失焦时点亮未读红点并弹出原生系统桌面通知（点击直达账号，可在设置中随时开关）
+### 日本語
+- **コンテキスト引き継ぎ切替（Context Handoff · `Ctrl+Shift+H`）** を追加：現在のアカウントから直近の会話コンテキストを自動抽出し、クールダウン中でない引き継ぎ先アカウントを推奨。内容の編集、Muse サイドチャットの新規作成、引き継ぎ元のクールダウン設定に対応し、「切り替えて入力欄に挿入」または「切り替えてそのまま送信」が可能
+- **一斉送信 / マルチ AI 比較（Prompt Broadcast · `Ctrl+Shift+B`）** を追加：1 回の入力で選択した複数アカウント（Muse AI、Gemini、DeepSeek、ChatGPT、Doubao、Kimi 等）へ安全に順次送信。自動左右分割比較、新規サイドチャット、アカウント別の送信ステータス表示に対応
+- **バックグラウンド生成監視 & 返信完了デスクトップ通知** を追加：軽量なアクティビティ監視で返信生成中にサイドバー・分割バーへオレンジのパルスと「返信中…」を表示し、生成中の休止を防止。バックグラウンドや非フォーカス時に返信が完了すると未読ドットを点灯し、クリックで移動できるネイティブデスクトップ通知を表示（設定でオン/オフ可能）
 
 ### English
 - Added **Context Handoff (`Ctrl+Shift+H`)**: Extracts recent turns from the active chat, auto-suggests a ready non-cooling account, supports editing the handoff prompt, opening a fresh Muse side chat, optionally marking a cooldown timer on the source account, and either pre-filling or auto-sending in one click
@@ -52,11 +52,11 @@
 - Added **Background Reply Watch & Completion Notifications**: Zero-reflow activity monitor tracks active generation with pulsing sidebar/split badges (`Replying…`), shields generating tabs from background hibernation/throttling, lights up unread dots, and triggers clickable native desktop notifications when replies complete (toggleable in Settings)
 
 ## v1.5.5
-### 中文
-- 新增完整 **中英双语界面与国际化 (i18n)** 支持（响应 GitHub Issue #2）：
-  - **设置 → 外观与语言** 新增语言切换器：`跟随系统 (Auto)` / `简体中文` / `English`，默认根据操作系统区域 (`app.getLocale()`) 自动匹配，切换后即时生效
-  - 全量覆盖渲染层界面（侧边栏、标题栏、分屏栏、命令面板、互动剧场、日程看板、技能与 MCP 共享中心、账号/设置弹窗、锁定屏、下载栏、页内查找等）
-  - 同步本地化 Electron 主进程菜单、托盘菜单、右键菜单、环境备份/恢复弹窗、桌面通知与更新错误提示，以及「技能 & MCP 共享中心 / 双 Muse 互动剧场」内置提示词模板
+### 日本語
+- **バイリンガル UI & 国際化 (i18n)** に全面対応（GitHub Issue #2 対応）：
+  - **設定 → 外観・言語・ウィンドウ質感** にリアルタイム言語スイッチャーを追加（`システムに従う` / `日本語` / `English`）。OS ロケール (`app.getLocale()`) に自動追従し、切り替え後すぐに反映
+  - レンダラー UI 全体（サイドバー、タイトルバー、分割バー、コマンドパレット、デュアル Muse シアター、スケジュールタスク、スキル & MCP 共有ハブ、各種モーダル、ロック画面、ダウンロードバー、ページ内検索等）を完全ローカライズ
+  - Electron メインプロセスのメニュー、トレイメニュー、右クリックメニュー、バックアップ/復元ダイアログ、デスクトップ通知、更新エラーメッセージ、および「スキル & MCP 共有ハブ / デュアル Muse シアター」の内蔵プロンプトテンプレートをローカライズ
 
 ### English
 - Added full **bilingual Chinese / English UI & i18n support** (resolves GitHub Issue #2):
@@ -65,34 +65,34 @@
   - Localized Electron main-process application/tray/context menus, backup/restore dialogs, notifications, updater messages, and built-in prompts for Skills & MCP Hub and Dual-Muse Theater
 
 ## v1.5.4
-- 彻底修复自定义网址账号（Gemini / AI Studio 等）Google OAuth 登录被拦截问题：新增智能浏览器标识 (`User-Agent` / `Sec-CH-UA` 请求头伪装) 与账号级 UA 切换（智能兼容 / 标准 Chrome / Firefox / 自定义 UA）
-- 大幅优化多账号运行流畅度与打字/滚动卡顿：资料抓取消除全页面 DOM 遍历卡顿并改为仅按需温和轮询（45s），隐藏页面严格开启后台降频，内存采集降频并防抖，新增「最多同时保持活跃账号数」LRU 自动休眠（默认 3 个）
-- 增强头像与名称自动同步：优化 `muse.ai` 顶部头像名称胶囊识别（Layout 0），并为非 Muse 自定义 AI 站点（豆包、DeepSeek、Kimi、Gemini 等）自动同步网页图标与品牌名称
+- カスタム URL アカウント（Gemini / AI Studio 等）で Google OAuth ログインがブロックされる問題を完全に修正：スマート User-Agent（`User-Agent` / `Sec-CH-UA` ヘッダー偽装）とアカウント別 UA 切替（スマート互換 / 標準 Chrome / Firefox / カスタム UA）を追加
+- 複数アカウント運用時のパフォーマンスと入力・スクロールの引っかかりを大幅に改善：プロフィール取得の全 DOM 走査を廃止しオンデマンドの緩やかなポーリング（45秒）へ変更、非表示タブのバックグラウンドスロットリング強化、メモリ計測の間引きとデバウンス、「同時アクティブアカウント数の上限」LRU 自動休止（デフォルト 3 件）を追加
+- アバターと名前の自動同期を強化：`muse.ai` 上部のアバター・名前カプセル認識（Layout 0）を最適化し、Muse 以外のカスタム AI サイト（Doubao、DeepSeek、Kimi、Gemini 等）のファビコンとブランド名も自動同期に対応
 
 ## v1.5.3
-- 修复本地 / stdio 类型的 VM 内置 MCP（如 `chrome-devtools-mcp`、`codebase-memory-mcp`、`lightpanda` 等无远程 URL 的工具）无法单项或一键批量同步的问题
-- 新增 **macOS 原生支持（Apple Silicon `arm64` & Intel `x64`）**：提供 `.dmg` 安装镜像与 `.zip` 便携压缩包，自动通过 GitHub Actions 双平台构建发布
-- 适配 macOS 原生界面与交互：`hiddenInset` 红绿灯标题栏、毛玻璃半透明材质 (`Vibrancy`)、原生应用/编辑/窗口菜单（支持 `⌘C/⌘V`、`⌘K/⌘M/⌘1~9` 快捷键与 Dock 点击唤起）
-- `.zip` 完整环境备份与恢复全面支持 macOS（基于系统 `zip` / `unzip`），并升级至 `1024×1024` 高清 Retina 应用图标
+- ローカル / stdio タイプの VM 内蔵 MCP（`chrome-devtools-mcp`、`codebase-memory-mcp`、`lightpanda` などのリモート URL を持たないツール）が個別・一括同期できない問題を修正
+- **macOS ネイティブ対応（Apple Silicon `arm64` & Intel `x64`）** を追加：`.dmg` および `.zip` パッケージを提供し、GitHub Actions でのマルチプラットフォーム自動ビルドに対応
+- macOS ネイティブ UI と操作への最適化：`hiddenInset` 信号機タイトルバー、半透明マテリアル (`Vibrancy`)、ネイティブアプリ/編集/ウィンドウメニュー（`⌘C/⌘V`、`⌘K/⌘M/⌘1~9` ショートカットおよび Dock クリック復帰対応）
+- `.zip` フル環境バックアップ・復元を macOS にも全面対応（システム `zip` / `unzip` 利用）し、`1024×1024` 高解像度 Retina アプリアイコンへ刷新
 
 ## v1.5.2
-- 「技能 & MCP 共享中心」新增「一键全量导入」按钮，可将筛选出的全部未安装 Skill 与 MCP 一次性合并发送给指定 Muse 账号，不再需要逐条点击同步
+- 「スキル & MCP 共有ハブ」に「一括インポート」ボタンを追加し、絞り込んだ未導入 Skill と MCP をまとめて指定の Muse アカウントへ一度に同期可能に改善
 
 ## v1.5.1
-- 新增英文版仓库说明文档（`README.en.md`）及中/英文切换入口
-- 新增 `CHANGELOG.md` 并在 GitHub Actions 发版时自动提取版本更新说明同步至 GitHub Releases
-- 增强应用内检查更新弹窗（设置 → 软件更新）：检查后直观展示对应版本的更新内容卡片，并支持查看发布页链接
+- 英語版 README（`README.en.md`）と言語切替リンクを追加
+- `CHANGELOG.md` を追加し、GitHub Actions リリース時に該当バージョンの更新内容を自動抽出して GitHub Releases へ反映
+- アプリ内の更新確認表示（設定 → ソフトウェア更新）を強化し、更新内容カードとリリースページリンクを表示
 - English documentation (`README.en.md`), structured release notes in GitHub Releases, and detailed in-app changelog display after checking for updates
 
 ## v1.5.0
-- 按 `muse.ai` 真实页面结构重写「双 Muse 互动剧场」，采用精准选择器与原生真点击，解决「开启旁聊」无反应与抓取回复失败问题
-- 新增「技能 & MCP 共享中心」：盘点并收录各账号自定义 Skill（`SKILL.md`）与远程 MCP Connector，一键同步到其他 Muse 账号
-- 开启应用内更新静默安装（从本版本升级至后续版本起不再弹出 NSIS 安装向导）
+- `muse.ai` の実ページ構造に合わせて「デュアル Muse シアター」を刷新し、高精度セレクタとネイティブクリックにより「サイドチャット開始」無反応や返信取得失敗を解消
+- 「スキル & MCP 共有ハブ」を追加：各アカウントのカスタム Skill（`SKILL.md`）とリモート MCP コネクタを棚卸しして他 Muse アカウントへワンクリック同期
+- アプリ内アップデートのサイレントインストールを有効化（本バージョン以降の更新では NSIS ウィザードを表示せず更新可能）
 
 ## v1.4.1
-- 优化互动剧场窄屏提取与一键直传体验
+- デュアル Muse シアターの狭幅表示での抽出および転送体験を改善
 
 ## v1.4.0
-- 新增「双 Muse 互动剧场」（支持原生旁聊、防记忆污染声明、单步转发与 2/3/5 轮自动接龙）
-- 新增「桌面迷你伴侣小窗 (`Ctrl+M`)」置顶窄窗模式
-- 新增「随 Muse 头像自动适配配色」与「多号预定任务聚合看板」
+- 「デュアル Muse シアター」を追加（ネイティブサイドチャット、長期記憶保護プロンプト、単ステップ転送、2/3/5 ラウンド自動リレー対応）
+- 「ミニコンパニオンウィンドウ (`Ctrl+M`)」の最前面コンパクトモードを追加
+- 「Muse アバター連動の動的配色」と「スケジュールタスク集約ボード」を追加

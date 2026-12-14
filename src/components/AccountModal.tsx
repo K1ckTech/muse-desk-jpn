@@ -34,17 +34,17 @@ interface AccountModalProps {
 function resizeImageFileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('无法解析图片'));
+      img.onerror = () => reject(new Error('画像を解析できませんでした'));
       img.onload = () => {
         const canvas = document.createElement('canvas');
         canvas.width = 96;
         canvas.height = 96;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error('Canvas 不可用'));
+          reject(new Error('Canvas が利用できません'));
           return;
         }
         const scale = Math.max(96 / img.width, 96 / img.height);
@@ -168,9 +168,9 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     : URL_PRESETS;
 
   const groupedCategories: { id: UrlPresetCategory; title: string }[] = [
-    { id: 'agent', title: tr('个人智能体 / Personal Agents', 'Personal Agents') },
-    { id: 'global', title: tr('海外主流 AI', 'Global AI') },
-    { id: 'china', title: tr('国内主流 AI', 'China AI') },
+    { id: 'agent', title: tr('パーソナルエージェント / Personal Agents', 'Personal Agents') },
+    { id: 'global', title: tr('グローバル主要 AI', 'Global AI') },
+    { id: 'china', title: tr('中国主要 AI', 'China AI') },
   ];
 
   if (!open) return null;
@@ -248,12 +248,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div>
             <h2 className="font-editorial text-[19px] text-[var(--wf-ink)]">
               {editingAccount
-                ? tr(`编辑「${editingAccount.name}」`, `Edit "${editingAccount.name}"`)
-                : tr('添加独立 AI / Muse 账号', 'Add Isolated AI / Muse Account')}
+                ? tr(`編集：「${editingAccount.name}」`, `Edit "${editingAccount.name}"`)
+                : tr('独立 AI / Muse アカウントを追加', 'Add Isolated AI / Muse Account')}
             </h2>
             <p className="text-[11.5px] text-[var(--wf-secondary)] mt-0.5">
               {tr(
-                '支持 Muse AI 及主流网页 AI / Agent，自动同步名称图标且 Cookie 完全隔离',
+                'Muse AI や主要な Web AI / エージェントに対応。名前・アイコンを自動同期し、Cookie を完全に分離します',
                 'Supports Muse AI & major web AI/Agents with isolated cookies and auto profile sync'
               )}
             </p>
@@ -283,7 +283,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                title={tr('自定义上传 Muse 形象图片', 'Upload Custom Avatar')}
+                title={tr('カスタムアバター画像をアップロード', 'Upload Custom Avatar')}
                 className="wf-press absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[var(--wf-page)] border border-[var(--wf-hairline)] shadow-xs flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-ink)]"
               >
                 <ImagePlus className="w-3 h-3" />
@@ -300,7 +300,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1">
                 <label className="text-[12px] font-medium text-[var(--wf-secondary)]">
-                  {tr('Muse 名称（留默认则登录后自动同步）', 'Name (auto-syncs if left default)')}
+                  {tr('Muse 名（デフォルトのままならログイン後に自動同期）', 'Name (auto-syncs if left default)')}
                 </label>
                 {editingAccount && (customName || customAvatar) && (
                   <button
@@ -309,7 +309,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--wf-accent)] hover:underline"
                   >
                     <RotateCcw className="w-3 h-3" />
-                    {tr('恢复自动同步', 'Reset to Auto-Sync')}
+                    {tr('自動同期に戻す', 'Reset to Auto-Sync')}
                   </button>
                 )}
               </div>
@@ -331,7 +331,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div ref={urlWrapRef} className="relative">
             <div className="flex items-center justify-between mb-1.5 gap-2">
               <label className="text-[12px] font-medium text-[var(--wf-secondary)] shrink-0">
-                {tr('访问网址（可选预设或直接输入）', 'URL (pick preset or type custom)')}
+                {tr('アクセス URL（プリセット選択または直接入力）', 'URL (pick preset or type custom)')}
               </label>
               <div className="flex items-center gap-1 flex-wrap justify-end">
                 {quickBarPresets.map((preset) => (
@@ -376,7 +376,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   setUrlDropdownOpen((v) => !v);
                   urlInputRef.current?.focus();
                 }}
-                title={tr('展开常用 AI 网址列表', 'Browse AI & Agent presets')}
+                title={tr('主要な AI URL プリセットを表示', 'Browse AI & Agent presets')}
                 className="absolute right-1.5 w-7 h-7 rounded-lg flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)]/80"
               >
                 <ChevronDown
@@ -434,7 +434,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   {filteredPresets.length === 0 && (
                     <div className="px-3 py-2 text-[11.5px] text-[var(--wf-secondary)]">
                       {tr(
-                        '未匹配预设站点，将直接使用你输入的自定义网址',
+                        '一致するプリセットがありません。入力したカスタム URL をそのまま使用します',
                         'No preset matched — your custom URL will be used directly'
                       )}
                     </div>
@@ -452,7 +452,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     className="w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2 text-[12px] text-[var(--wf-accent)] font-medium hover:bg-[var(--wf-page)]"
                   >
                     <Globe className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tr('其他网址（手动输入…）', 'Custom URL (type manually…)')}</span>
+                    <span>{tr('その他の URL（手動入力…）', 'Custom URL (type manually…)')}</span>
                   </button>
                 </div>
               </div>
@@ -462,7 +462,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           {/* Flat Editorial Swatch Palette */}
           <div>
             <label className="block text-[12px] font-medium text-[var(--wf-secondary)] mb-2">
-              {tr('底色徽标（未同步形象时使用）', 'Accent Swatch (fallback badge)')}
+              {tr('アクセントカラー（アバター未同期時のバッジ色）', 'Accent Swatch (fallback badge)')}
             </label>
             <div className="flex items-center gap-2">
               {ACCENT_LIST.map((item) => {
@@ -492,13 +492,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[12px] font-medium text-[var(--wf-secondary)] mb-1.5">
-                {tr('备注 / 邮箱（可选）', 'Note / Label (optional)')}
+                {tr('メモ / ラベル（任意）', 'Note / Label (optional)')}
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={tr('例如：个人 / 工作', 'e.g. Personal / Work')}
+                placeholder={tr('例：個人用 / 仕事用', 'e.g. Personal / Work')}
                 className="w-full h-9 px-3.5 rounded-xl bg-[var(--wf-well)] border border-transparent focus:border-[var(--wf-accent)] focus:bg-[var(--wf-page)] text-[12.5px] text-[var(--wf-ink)] outline-none select-text transition-all"
               />
             </div>
@@ -506,7 +506,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-[12px] font-medium text-[var(--wf-secondary)]">
-                  {tr('独立代理（可选）', 'Proxy (optional)')}
+                  {tr('個別プロキシ（任意）', 'Proxy (optional)')}
                 </label>
                 <button
                   type="button"
@@ -523,7 +523,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--wf-accent)] hover:underline disabled:opacity-50"
                 >
                   <Activity className="w-3 h-3" />
-                  {testingProxy ? tr('测速中…', 'Testing…') : tr('测速', 'Test')}
+                  {testingProxy ? tr('テスト中…', 'Testing…') : tr('テスト', 'Test')}
                 </button>
               </div>
               <input
@@ -544,7 +544,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 >
                   {proxyResult.ok
                     ? `✓ ${proxyResult.latencyMs}ms${proxyResult.region ? ` · ${proxyResult.region}` : ''}${proxyResult.ip ? ` (${proxyResult.ip})` : ''}`
-                    : `✗ ${proxyResult.error || tr('连接失败', 'Connection failed')}`}
+                    : `✗ ${proxyResult.error || tr('接続に失敗しました', 'Connection failed')}`}
                 </p>
               )}
             </div>
@@ -554,7 +554,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="text-[12px] font-medium text-[var(--wf-secondary)]">
-                {tr('浏览器标识 (User-Agent)', 'User-Agent Mode')}
+                {tr('ユーザーエージェント (User-Agent)', 'User-Agent Mode')}
               </label>
               <select
                 value={userAgentMode}
@@ -563,13 +563,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               >
                 <option value="auto">
                   {tr(
-                    '智能兼容（推荐 · 支持 Google/Gemini 登录）',
+                    'スマート互換（推奨・Google / Gemini ログイン対応）',
                     'Smart Auto (Recommended · Google/Gemini Sign-in)'
                   )}
                 </option>
-                <option value="chrome">{tr('标准 Chrome', 'Standard Chrome')}</option>
-                <option value="firefox">{tr('Firefox（防拦截）', 'Firefox (Anti-Block)')}</option>
-                <option value="custom">{tr('自定义 UA', 'Custom UA')}</option>
+                <option value="chrome">{tr('標準 Chrome', 'Standard Chrome')}</option>
+                <option value="firefox">{tr('Firefox（ブロック回避）', 'Firefox (Anti-Block)')}</option>
+                <option value="custom">{tr('カスタム UA', 'Custom UA')}</option>
               </select>
             </div>
             {userAgentMode === 'custom' && (
@@ -587,22 +587,22 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex-1 min-w-[160px]">
               <label className="block text-[12px] font-medium text-[var(--wf-secondary)] mb-1">
-                {tr('工作区分组（可选）', 'Workspace Group (optional)')}
+                {tr('ワークスペースグループ（任意）', 'Workspace Group (optional)')}
               </label>
               <input
                 type="text"
                 value={group}
                 onChange={(e) => setGroup(e.target.value)}
-                placeholder={tr('如：工作 / 创作 / 私人', 'e.g. Work / Creative / Personal')}
+                placeholder={tr('例：仕事 / 創作 / プライベート', 'e.g. Work / Creative / Personal')}
                 className="w-full h-8.5 px-3 rounded-xl bg-[var(--wf-well)] border border-transparent focus:border-[var(--wf-accent)] focus:bg-[var(--wf-page)] text-[12px] text-[var(--wf-ink)] outline-none select-text transition-all"
               />
             </div>
             <div className="flex items-center gap-1 pt-5">
               {[
-                { val: '', label: tr('无', 'None') },
-                { val: tr('工作', 'Work'), label: tr('工作', 'Work') },
-                { val: tr('创作', 'Creative'), label: tr('创作', 'Creative') },
-                { val: tr('私人', 'Personal'), label: tr('私人', 'Personal') },
+                { val: '', label: tr('なし', 'None') },
+                { val: tr('仕事', 'Work'), label: tr('仕事', 'Work') },
+                { val: tr('創作', 'Creative'), label: tr('創作', 'Creative') },
+                { val: tr('プライベート', 'Personal'), label: tr('プライベート', 'Personal') },
               ].map((preset) => (
                 <button
                   key={preset.label}
@@ -626,11 +626,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <Pin className="w-3.5 h-3.5 text-[var(--wf-secondary)]" />
               <div>
                 <div className="text-[12.5px] font-medium text-[var(--wf-ink)]">
-                  {tr('置顶防休眠', 'Pin (Prevent Hibernation)')}
+                  {tr('ピン留め（休止防止）', 'Pin (Prevent Hibernation)')}
                 </div>
                 <div className="text-[11px] text-[var(--wf-tertiary)]">
                   {tr(
-                    '开启后不参与自动或一键后台休眠，保持随时在线',
+                    'オンにすると自動・一括のバックグラウンド休止から除外され、常時オンラインを維持します',
                     'Keeps this account alive when hibernating background tabs'
                   )}
                 </div>
@@ -647,7 +647,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="pt-2 border-t border-[var(--wf-hairline)] flex items-center justify-between">
             <span className="inline-flex items-center gap-1 text-[11px] text-[var(--wf-tertiary)]">
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--wf-accent)]" />
-              {tr('独立沙盒分区，绝不串号', 'Isolated session partition')}
+              {tr('独立サンドボックスセッション（アカウント混在防止）', 'Isolated session partition')}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -655,7 +655,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClick={onClose}
                 className="wf-press h-9 px-4 rounded-full text-[12.5px] font-medium text-[var(--wf-secondary)] hover:bg-[var(--wf-well)]"
               >
-                {tr('取消', 'Cancel')}
+                {tr('キャンセル', 'Cancel')}
               </button>
               <button
                 type="submit"
@@ -665,8 +665,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 {saving
                   ? tr('保存中…', 'Saving…')
                   : editingAccount
-                    ? tr('保存修改', 'Save Changes')
-                    : tr('创建并打开', 'Create & Open')}
+                    ? tr('変更を保存', 'Save Changes')
+                    : tr('作成して開く', 'Create & Open')}
               </button>
             </div>
           </div>

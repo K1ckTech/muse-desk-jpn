@@ -255,18 +255,18 @@ function formatHttpError(status: number, lang: ResolvedLanguage): string {
   if (status === 401 || status === 403) {
     return tr(
       lang,
-      `WebDAV 认证失败 (${status})，请检查用户名与密码/应用专用密码`,
+      `WebDAV 認証に失敗しました (${status})。ユーザー名とパスワード / アプリ専用パスワードを確認してください`,
       `WebDAV auth failed (${status}). Check username and app password.`
     );
   }
   if (status === 404) {
     return tr(
       lang,
-      '云端目录或同步文件不存在 (404)',
+      'クラウド上のフォルダーまたは同期ファイルが見つかりません (404)',
       'Remote WebDAV folder or sync file not found (404).'
     );
   }
-  return tr(lang, `WebDAV 请求返回错误状态 ${status}`, `WebDAV server returned HTTP ${status}`);
+  return tr(lang, `WebDAV サーバーがエラーを返しました：HTTP ${status}`, `WebDAV server returned HTTP ${status}`);
 }
 
 export async function testWebDav(
@@ -293,7 +293,7 @@ export async function testWebDav(
         ok: true,
         error: tr(
           lang,
-          '认证通过，上传同步时将自动尝试创建该目录',
+          '認証に成功しました（初回アップロード時にフォルダーを自動作成します）',
           'Authenticated (folder will be created on first Push if permitted)'
         ),
       };
@@ -305,7 +305,7 @@ export async function testWebDav(
       error:
         err instanceof Error
           ? err.message
-          : tr(lang, '连接 WebDAV 服务器失败', 'Failed to reach WebDAV server'),
+          : tr(lang, 'WebDAV サーバーへの接続に失敗しました', 'Failed to reach WebDAV server'),
     };
   }
 }
@@ -321,7 +321,7 @@ export async function pushWebDav(
   if (!passphrase.trim()) {
     return {
       ok: false,
-      error: tr(lang, '请先设置端到端加密口令', 'Please set an encryption passphrase first'),
+      error: tr(lang, '先にエンドツーエンド暗号化パスフレーズを設定してください', 'Please set an encryption passphrase first'),
     };
   }
   try {
@@ -360,7 +360,7 @@ export async function pushWebDav(
       error:
         err instanceof Error
           ? err.message
-          : tr(lang, '上传同步失败', 'WebDAV upload failed'),
+          : tr(lang, 'WebDAV へのアップロード同期に失敗しました', 'WebDAV upload failed'),
     };
   }
 }
@@ -375,7 +375,7 @@ export async function pullWebDav(
   if (!passphrase.trim()) {
     return {
       ok: false,
-      error: tr(lang, '请先输入端到端加密口令以解密', 'Enter your encryption passphrase to decrypt'),
+      error: tr(lang, '復号するためエンドツーエンド暗号化パスフレーズを入力してください', 'Enter your encryption passphrase to decrypt'),
     };
   }
   try {
@@ -394,7 +394,7 @@ export async function pullWebDav(
         ok: false,
         error: tr(
           lang,
-          '解密失败：同步口令不正确或云端数据已损坏',
+          '復号に失敗しました：パスフレーズが違うかクラウドデータが破損しています',
           'Decryption failed: wrong passphrase or corrupted remote file'
         ),
       };
@@ -404,7 +404,7 @@ export async function pullWebDav(
     if (!Array.isArray(parsed.accounts)) {
       return {
         ok: false,
-        error: tr(lang, '云端配置格式无效', 'Invalid remote sync bundle format'),
+        error: tr(lang, 'クラウド上の設定データ形式が無効です', 'Invalid remote sync bundle format'),
       };
     }
 
@@ -425,7 +425,7 @@ export async function pullWebDav(
       error:
         err instanceof Error
           ? err.message
-          : tr(lang, '拉取云端同步失败', 'Failed to pull from WebDAV'),
+          : tr(lang, 'クラウドからの同期取得に失敗しました', 'Failed to pull from WebDAV'),
     };
   }
 }

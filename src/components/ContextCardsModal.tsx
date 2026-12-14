@@ -93,13 +93,13 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
   const categoryLabel = (cat: ContextCardCategory) => {
     switch (cat) {
       case 'profile':
-        return tr('个人简介', 'Profile');
+        return tr('プロフィール', 'Profile');
       case 'project':
-        return tr('项目背景', 'Project');
+        return tr('プロジェクト', 'Project');
       case 'style':
-        return tr('写作风格', 'Style');
+        return tr('出力スタイル', 'Style');
       default:
-        return tr('自定义', 'Custom');
+        return tr('カスタム', 'Custom');
     }
   };
 
@@ -136,13 +136,13 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                   </>
                 ) : (
                   <>
-                    共享背景 &amp; <em className="italic text-[var(--wf-accent)]">人设记忆卡</em>
+                    共享背景 &amp; <em className="italic text-[var(--wf-accent)]">コンテキストカード</em>
                   </>
                 )}
               </h2>
               <p className="text-[11.5px] text-[var(--wf-secondary)]">
                 {tr(
-                  '把个人简介、项目上下文或回答风格存成卡片，切换新号或新对话时一键注入',
+                  '自己紹介、プロジェクト概要、回答スタイルをカードとして保存し、新しいアカウントや会話へワンクリックで挿入できます',
                   'Save your bio, project context, or style preferences and inject them into any account in one click'
                 )}
               </p>
@@ -161,7 +161,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
         <div className="px-5 py-2.5 bg-[var(--wf-well)]/55 border-b border-[var(--wf-hairline)] flex items-center justify-between gap-2 flex-wrap shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-[11.5px] text-[var(--wf-secondary)]">
-              {tr('注入目标账号：', 'Target account:')}
+              {tr('挿入先アカウント：', 'Target account:')}
             </span>
             <select
               value={targetAccountId}
@@ -190,7 +190,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
             className="wf-press h-7.5 px-3 rounded-full text-[11.5px] font-medium bg-[var(--wf-accent)] text-[var(--wf-page)] hover:bg-[var(--wf-accent-hover)] inline-flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
-            {formOpen ? tr('收起表单', 'Close') : tr('新建记忆卡', 'New Card')}
+            {formOpen ? tr('閉じる', 'Close') : tr('新規カード', 'New Card')}
           </button>
         </div>
 
@@ -206,7 +206,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={tr('卡片标题（如：我的工作身份）', 'Card title (e.g. My Work Bio)')}
+                  placeholder={tr('カードタイトル（例：仕事のプロフィール）', 'Card title (e.g. My Work Bio)')}
                   className="sm:col-span-2 h-8.5 px-3 rounded-xl bg-[var(--wf-page)] border border-[var(--wf-hairline)] text-[12.5px] text-[var(--wf-ink)] outline-none select-text"
                 />
                 <select
@@ -214,10 +214,10 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                   onChange={(e) => setCategory(e.target.value as ContextCardCategory)}
                   className="h-8.5 px-2.5 rounded-xl bg-[var(--wf-page)] border border-[var(--wf-hairline)] text-[12px] text-[var(--wf-ink)] outline-none"
                 >
-                  <option value="profile">{tr('个人简介', 'Profile')}</option>
-                  <option value="project">{tr('项目背景', 'Project')}</option>
-                  <option value="style">{tr('写作风格', 'Style')}</option>
-                  <option value="custom">{tr('自定义', 'Custom')}</option>
+                  <option value="profile">{tr('プロフィール', 'Profile')}</option>
+                  <option value="project">{tr('プロジェクト', 'Project')}</option>
+                  <option value="style">{tr('出力スタイル', 'Style')}</option>
+                  <option value="custom">{tr('カスタム', 'Custom')}</option>
                 </select>
               </div>
               <textarea
@@ -225,7 +225,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={tr(
-                  '输入想让 AI 记住的背景信息或沟通偏好…',
+                  'AI に記憶させたい背景情報や回答の好みを入力…',
                   'Write background context or formatting preferences to inject…'
                 )}
                 className="w-full p-2.5 rounded-xl bg-[var(--wf-page)] border border-[var(--wf-hairline)] text-[12px] text-[var(--wf-ink)] outline-none select-text resize-y"
@@ -239,7 +239,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                   }}
                   className="h-7.5 px-3 rounded-full text-[11.5px] text-[var(--wf-secondary)] hover:bg-[var(--wf-page)]"
                 >
-                  {tr('取消', 'Cancel')}
+                  {tr('キャンセル', 'Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -256,11 +256,11 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
             <div className="py-8 text-center space-y-3">
               <Sparkles className="w-8 h-8 mx-auto text-[var(--wf-tertiary)] opacity-60" />
               <p className="font-editorial text-[16px] text-[var(--wf-ink)]">
-                {tr('还没有共享记忆卡', 'No context cards yet')}
+                {tr('共有コンテキストカードがまだありません', 'No context cards yet')}
               </p>
               <p className="text-[12px] text-[var(--wf-secondary)] max-w-md mx-auto">
                 {tr(
-                  '可点击下方常用模板快速创建，或点右上角「新建记忆卡」自定义：',
+                  '下のテンプレートから作成するか、右上の「新規カード」から自由に作成できます：',
                   'Pick a starter template below or create your own card above:'
                 )}
               </p>
@@ -269,49 +269,49 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                   type="button"
                   onClick={() =>
                     void addStarterTemplate({
-                      title: tr('个人背景简介', 'My Profile'),
+                      title: tr('マイプロフィール', 'My Profile'),
                       category: 'profile',
                       content: tr(
-                        '【关于我】我的角色/职业是：___；主要工作场景：___；常用技术栈/工具：___。请记住这些背景并在后续对话中贴合我的场景回答。',
+                        '【私について】職種・役割：___／主な業務領域：___／使用技術・ツール：___。この背景を踏まえて今後の会話に回答してください。',
                         '[About Me] Role: ___; Focus areas: ___; Tools/Stack: ___. Please keep this context in mind.'
                       ),
                     })
                   }
                   className="wf-press h-7.5 px-3 rounded-full text-[11.5px] bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)]"
                 >
-                  + {tr('个人身份模板', 'Profile Template')}
+                  + {tr('プロフィールテンプレート', 'Profile Template')}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     void addStarterTemplate({
-                      title: tr('沟通与输出偏好', 'Response Style'),
+                      title: tr('回答・出力スタイル', 'Response Style'),
                       category: 'style',
                       content: tr(
-                        '【回答偏好】请优先给出结论和可执行步骤，减少客套废话；涉及代码或方案时请标注边界条件与潜在风险。',
+                        '【回答の好み】前置きは省き、結論と実行可能な手順を先に提示してください。コードや設計案ではエッジケースや潜在リスクも明記してください。',
                         '[Preferences] Lead with concise conclusions and actionable steps. Highlight edge cases and risks directly.'
                       ),
                     })
                   }
                   className="wf-press h-7.5 px-3 rounded-full text-[11.5px] bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)]"
                 >
-                  + {tr('输出风格模板', 'Style Template')}
+                  + {tr('出力スタイルテンプレート', 'Style Template')}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     void addStarterTemplate({
-                      title: tr('当前项目上下文', 'Current Project'),
+                      title: tr('現在のプロジェクト概要', 'Current Project'),
                       category: 'project',
                       content: tr(
-                        '【当前项目】项目名称：___；核心目标：___；关键约束：___。接下来的提问都基于此项目开展。',
+                        '【プロジェクト概要】名称：___／主な目的：___／重要な制約：___。以降の質問はこのプロジェクトを前提に進めます。',
                         '[Project Context] Name: ___; Goal: ___; Key constraints: ___. Upcoming questions relate to this project.'
                       ),
                     })
                   }
                   className="wf-press h-7.5 px-3 rounded-full text-[11.5px] bg-[var(--wf-well)] hover:bg-[var(--wf-well-hover)] text-[var(--wf-ink)]"
                 >
-                  + {tr('项目背景模板', 'Project Template')}
+                  + {tr('プロジェクトテンプレート', 'Project Template')}
                 </button>
               </div>
             </div>
@@ -341,7 +341,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                       <button
                         type="button"
                         onClick={() => openEdit(card)}
-                        title={tr('编辑', 'Edit')}
+                        title={tr('編集', 'Edit')}
                         className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-page)]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void window.museDesk.deleteContextCard(card.id)}
-                        title={tr('删除', 'Delete')}
+                        title={tr('削除', 'Delete')}
                         className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--wf-secondary)] hover:text-[var(--wf-flag)] hover:bg-[var(--wf-page)]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -365,7 +365,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                       className="wf-press h-7 px-3 rounded-full text-[11px] font-medium bg-[var(--wf-page)] border border-[var(--wf-hairline)] hover:border-[var(--wf-accent)] text-[var(--wf-ink)] inline-flex items-center gap-1 disabled:opacity-40"
                     >
                       <TextCursorInput className="w-3 h-3 text-[var(--wf-accent)]" />
-                      {tr('填入输入框', 'Pre-fill')}
+                      {tr('入力欄に挿入', 'Pre-fill')}
                     </button>
                     <button
                       type="button"
@@ -374,7 +374,7 @@ export const ContextCardsModal: React.FC<ContextCardsModalProps> = ({
                       className="wf-press h-7 px-3 rounded-full text-[11px] font-medium bg-[var(--wf-accent)] text-[var(--wf-page)] hover:bg-[var(--wf-accent-hover)] inline-flex items-center gap-1 disabled:opacity-40"
                     >
                       <Send className="w-3 h-3" />
-                      {tr('直接发送', 'Send Now')}
+                      {tr('今すぐ送信', 'Send Now')}
                     </button>
                   </div>
                 </div>

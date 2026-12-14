@@ -73,11 +73,11 @@ export async function backupEnvironment(
   const defaultName = `MuseDesk-Env-${new Date().toISOString().slice(0, 10)}.zip`;
   const saveRes = await dialog.showSaveDialog(mainWindow, {
     title: t(
-      '导出完整环境备份（含账号配置与登录状态）',
+      'フル環境バックアップをエクスポート（設定とログイン状態を含む）',
       'Export Full Environment Backup (Config & Sessions)'
     ),
     defaultPath: path.join(app.getPath('documents'), defaultName),
-    filters: [{ name: t('ZIP 压缩包', 'ZIP Archive'), extensions: ['zip'] }],
+    filters: [{ name: t('ZIP アーカイブ', 'ZIP Archive'), extensions: ['zip'] }],
   });
 
   if (saveRes.canceled || !saveRes.filePath) {
@@ -116,7 +116,7 @@ export async function backupEnvironment(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : t('环境备份失败', 'Backup failed'),
+      error: err instanceof Error ? err.message : t('環境バックアップに失敗しました', 'Backup failed'),
     };
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
@@ -129,8 +129,8 @@ export async function restoreEnvironment(
 ): Promise<{ ok: boolean; error?: string }> {
   const t = (zh: string, en: string) => tr(lang, zh, en);
   const openRes = await dialog.showOpenDialog(mainWindow, {
-    title: t('选择 MuseDesk 完整环境备份 (.zip)', 'Select MuseDesk Environment Backup (.zip)'),
-    filters: [{ name: t('ZIP 压缩包', 'ZIP Archive'), extensions: ['zip'] }],
+    title: t('MuseDesk フル環境バックアップ (.zip) を選択', 'Select MuseDesk Environment Backup (.zip)'),
+    filters: [{ name: t('ZIP アーカイブ', 'ZIP Archive'), extensions: ['zip'] }],
     properties: ['openFile'],
   });
 
@@ -156,7 +156,7 @@ export async function restoreEnvironment(
       return {
         ok: false,
         error: t(
-          '无效的备份包：缺少 musedesk-config.json',
+          '無効なバックアップファイル：musedesk-config.json が見つかりません',
           'Invalid backup archive: missing musedesk-config.json'
         ),
       };
@@ -164,16 +164,16 @@ export async function restoreEnvironment(
 
     const confirm = await dialog.showMessageBox(mainWindow, {
       type: 'warning',
-      buttons: [t('取消', 'Cancel'), t('确认恢复并重启', 'Restore & Relaunch')],
+      buttons: [t('キャンセル', 'Cancel'), t('復元して再起動', 'Restore & Relaunch')],
       defaultId: 0,
       cancelId: 0,
-      title: t('恢复完整环境', 'Restore Full Environment'),
+      title: t('フル環境を復元', 'Restore Full Environment'),
       message: t(
-        '确认用该备份覆盖当前的账号配置与登录状态吗？',
+        'このバックアップで現在のアカウント設定とログイン状態を上書きしますか？',
         'Replace current account config and login sessions with this backup?'
       ),
       detail: t(
-        '恢复完成后 MuseDesk 将自动重启以加载新的会话分区。',
+        '復元後、新しいセッションを読み込むため MuseDesk が自動で再起動します。',
         'MuseDesk will relaunch automatically to load the restored sessions.'
       ),
     });
@@ -198,7 +198,7 @@ export async function restoreEnvironment(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : t('恢复备份失败', 'Restore failed'),
+      error: err instanceof Error ? err.message : t('バックアップの復元に失敗しました', 'Restore failed'),
     };
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });

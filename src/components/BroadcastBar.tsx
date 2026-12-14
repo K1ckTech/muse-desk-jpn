@@ -95,7 +95,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
     setResultMap({});
     setStatusText(
       tr(
-        `正在依次向 ${selectedIds.length} 个账号发送…`,
+        `${selectedIds.length} 件のアカウントへ順次送信中…`,
         `Dispatching sequentially to ${selectedIds.length} account(s)…`
       )
     );
@@ -115,7 +115,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
       if (okCount === res.results.length && okCount > 0) {
         setStatusText(
           tr(
-            `已成功群发至 ${okCount}/${res.results.length} 个账号`,
+            `一斉送信完了：${okCount}/${res.results.length} アカウント`,
             `Sent to ${okCount}/${res.results.length} accounts`
           )
         );
@@ -127,7 +127,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
           .join('、');
         setStatusText(
           tr(
-            `已发送 ${okCount}/${res.results.length}，失败：${failedNames}`,
+            `送信完了 ${okCount}/${res.results.length}、失敗：${failedNames}`,
             `Sent ${okCount}/${res.results.length}; failed: ${failedNames}`
           )
         );
@@ -144,7 +144,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--wf-accent)] mr-1">
             <Radio className="w-3.5 h-3.5" />
-            {tr('同题群发', 'Broadcast')}
+            {tr('一斉送信', 'Broadcast')}
           </span>
 
           {accounts.map((acct) => {
@@ -197,7 +197,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
               }
               className="h-6 px-2 rounded-full text-[10.5px] text-[var(--wf-secondary)] hover:text-[var(--wf-ink)] hover:bg-[var(--wf-well)]"
             >
-              {allSelected ? tr('仅留首个', 'Reset') : tr('全选', 'All')}
+              {allSelected ? tr('先頭のみ', 'Reset') : tr('全選択', 'All')}
             </button>
           )}
         </div>
@@ -225,7 +225,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
             }
           }}
           placeholder={tr(
-            '输入问题，Enter 同步群发给所选账号并排对比回答（Shift+Enter 换行）',
+            'プロンプトを入力 — Enter で選択アカウントへ一斉送信して比較（Shift+Enter で改行）',
             'Type a prompt — press Enter to broadcast to selected accounts (Shift+Enter for newline)'
           )}
           className="flex-1 min-w-[220px] min-h-[32px] max-h-24 px-3 py-1.5 rounded-2xl bg-[var(--wf-well)] text-[12px] text-[var(--wf-ink)] placeholder:text-[var(--wf-tertiary)] outline-none select-text resize-none"
@@ -233,7 +233,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
 
         {selectedIds.length >= 2 && (
           <label
-            title={tr('自动把前两个选中账号平铺左右分屏对比', 'Auto-split first 2 selected accounts side-by-side')}
+            title={tr('選択した先頭 2 アカウントを自動で左右分割して並べて比較', 'Auto-split first 2 selected accounts side-by-side')}
             className="inline-flex items-center gap-1 text-[11px] text-[var(--wf-secondary)] cursor-pointer select-none"
           >
             <input
@@ -243,13 +243,13 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
               className="w-3.5 h-3.5 accent-[var(--wf-accent)]"
             />
             <Columns2 className="w-3 h-3 text-[var(--wf-accent)]" />
-            {tr('双屏对比', 'Split Compare')}
+            {tr('分割比較', 'Split Compare')}
           </label>
         )}
 
         {hasMuseTarget && (
           <label
-            title={tr('为目标 Muse 账号新建旁聊后发送', 'Open a new Muse Side Chat before sending')}
+            title={tr('送信前に対象 Muse アカウントで新しいサイドチャットを開く', 'Open a new Muse Side Chat before sending')}
             className="inline-flex items-center gap-1 text-[11px] text-[var(--wf-secondary)] cursor-pointer select-none"
           >
             <input
@@ -259,7 +259,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
               className="w-3.5 h-3.5 accent-[var(--wf-accent)]"
             />
             <MessageSquarePlus className="w-3 h-3 text-[var(--wf-accent)]" />
-            {tr('开旁聊', 'Side Chat')}
+            {tr('サイドチャット', 'Side Chat')}
           </label>
         )}
 
@@ -270,7 +270,7 @@ export const BroadcastBar: React.FC<BroadcastBarProps> = ({
           className="wf-press h-8 px-3.5 rounded-full text-[11.5px] font-medium bg-[var(--wf-accent)] text-[var(--wf-page)] hover:bg-[var(--wf-accent-hover)] inline-flex items-center gap-1.5 disabled:opacity-40"
         >
           <Send className="w-3 h-3" />
-          {tr(`群发 (${selectedIds.length})`, `Broadcast (${selectedIds.length})`)}
+          {tr(`一斉送信 (${selectedIds.length})`, `Broadcast (${selectedIds.length})`)}
         </button>
       </div>
 
